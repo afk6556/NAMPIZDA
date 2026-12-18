@@ -1,553 +1,408 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Экзамен: Анатомия и физиология</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-            background: #eef2f5;
-            padding: 30px 20px;
-            color: #1e2f3a;
-        }
-        .exam-container {
-            max-width: 1100px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 28px;
-            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.15);
-            padding: 30px 35px;
-        }
-        h1 {
-            text-align: center;
-            color: #1c6d8f;
-            font-size: 1.9rem;
-            margin-bottom: 8px;
-            border-bottom: 3px solid #cbdde9;
-            padding-bottom: 12px;
-        }
-        .sub {
-            text-align: center;
-            color: #3d6e8b;
-            margin-bottom: 20px;
-            font-style: italic;
-        }
-        .controls {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin: 20px 0;
-            flex-wrap: wrap;
-        }
-        button {
-            background: #2c7da0;
-            color: white;
-            border: none;
-            padding: 10px 28px;
-            font-size: 1rem;
-            border-radius: 60px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        button:hover {
-            background: #1f5e7a;
-            transform: scale(1.02);
-        }
-        .btn-mode {
-            background: #5f6c7a;
-        }
-        .btn-confirm {
-            background: #28a745;
-            padding: 6px 20px;
-            font-size: 0.85rem;
-            margin-top: 10px;
-            display: inline-block;
-        }
-        .btn-confirm:hover {
-            background: #218838;
-        }
-        .result-panel {
-            background: #f0f7fc;
-            padding: 18px;
-            border-radius: 28px;
-            text-align: center;
-            font-size: 1.2rem;
-            font-weight: 500;
-            margin: 30px 0 20px;
-            border-left: 6px solid #2c7da0;
-        }
-        .question-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 24px;
-            margin-bottom: 28px;
-            padding: 20px 28px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-        }
-        .question-header {
-            font-weight: 700;
-            font-size: 1.1rem;
-            margin-bottom: 16px;
-            color: #1a4e6b;
-            border-left: 5px solid #2c7da0;
-            padding-left: 14px;
-        }
-        .options {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-left: 20px;
-            margin-bottom: 5px;
-        }
-        .options label {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            cursor: pointer;
-            font-size: 1rem;
-            padding: 6px 12px;
-            border-radius: 40px;
-            transition: background 0.15s;
-        }
-        .options label:hover {
-            background: #f0f6fe;
-        }
-        input[type="radio"] {
-            width: 18px;
-            height: 18px;
-            accent-color: #2c7da0;
-        }
-        .fill-input {
-            width: 100%;
-            max-width: 450px;
-            padding: 10px 16px;
-            border-radius: 60px;
-            border: 1px solid #cbdde9;
-            font-size: 1rem;
-            margin: 12px 0 8px;
-        }
-        .match-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 30px;
-            margin: 18px 0 10px;
-        }
-        .match-col {
-            flex: 1;
-            min-width: 220px;
-            background: #fafdff;
-            padding: 12px 18px;
-            border-radius: 20px;
-            border: 1px solid #e6edf4;
-        }
-        .match-col strong {
-            display: block;
-            margin-bottom: 14px;
-            color: #1c6d8f;
-        }
-        .match-item {
-            margin-bottom: 12px;
-        }
-        .match-col select {
-            width: 100%;
-            padding: 8px 12px;
-            border-radius: 40px;
-            border: 1px solid #cbdde9;
-            background: white;
-        }
-        .feedback {
-            margin-top: 14px;
-            padding: 8px 16px;
-            border-radius: 60px;
-            font-size: 0.85rem;
-            font-weight: 500;
-        }
-        .correct-feedback {
-            background: #e0f3e4;
-            color: #146c2e;
-            border-left: 5px solid #2b8c4a;
-        }
-        .wrong-feedback {
-            background: #fee9e8;
-            color: #ac2c34;
-            border-left: 5px solid #dc3545;
-        }
-        footer {
-            text-align: center;
-            font-size: 0.8rem;
-            margin-top: 40px;
-            color: #6c8e9e;
-            border-top: 1px solid #e2edf5;
-            padding-top: 20px;
-        }
-        @media (max-width: 700px) {
-            .exam-container { padding: 18px; }
-            .question-card { padding: 15px; }
-            .options { margin-left: 8px; }
-            .match-row { flex-direction: column; }
-        }
-    </style>
+<meta charset="UTF-8">
+<title>RPS Battle — vim</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: radial-gradient(circle at 30% 20%, #1a1a3e 0%, #0a0a1f 60%, #000 100%);
+    color: #fff; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .screen { display: none; flex-direction: column; align-items: center; gap: 20px; padding: 20px; max-width: 500px; width: 100%; }
+  .screen.active { display: flex; }
+  h1 { font-size: 2em; background: linear-gradient(90deg,#ff6b6b,#feca57,#48dbfb); -webkit-background-clip: text; background-clip: text; color: transparent; text-align: center; }
+  h2 { font-size: 1.3em; opacity: 0.8; text-align: center; }
+  input {
+    padding: 14px 18px; font-size: 1.1em; border-radius: 12px; border: 2px solid #444;
+    background: rgba(255,255,255,0.05); color: #fff; width: 100%; text-align: center;
+    outline: none; transition: border .2s;
+  }
+  input:focus { border-color: #feca57; }
+  button {
+    padding: 14px 28px; font-size: 1.1em; font-weight: 600; border-radius: 12px;
+    border: none; cursor: pointer; transition: transform .15s, box-shadow .15s;
+    background: linear-gradient(135deg,#667eea,#764ba2); color: #fff;
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(102,126,234,.4); }
+  button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .btn-row { display: flex; gap: 10px; width: 100%; }
+  .btn-row button { flex: 1; }
+  .btn-ghost { background: rgba(255,255,255,0.08); }
+
+  .choices { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+  .choice {
+    font-size: 4em; cursor: pointer; padding: 15px; border-radius: 20px;
+    background: rgba(255,255,255,0.05); border: 2px solid transparent;
+    transition: all .2s; user-select: none;
+  }
+  .choice:hover { transform: scale(1.15); border-color: #feca57; background: rgba(254,202,87,.1); }
+  .choice.picked { border-color: #48dbfb; background: rgba(72,219,251,.15); transform: scale(1.1); }
+
+  .status {
+    padding: 10px 20px; border-radius: 20px; background: rgba(255,255,255,0.05);
+    font-size: 1em; text-align: center;
+  }
+  .status.wait { color: #feca57; }
+  .status.connected { color: #1dd1a1; }
+  .pulse { animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* Арена боя */
+  .arena {
+    width: 100%; height: 300px; position: relative;
+    background: radial-gradient(ellipse at center, rgba(255,255,255,0.05), transparent);
+    border-radius: 20px; overflow: hidden;
+  }
+  .fighter {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    font-size: 5em; transition: all .4s;
+  }
+  .fighter.left { left: 20%; }
+  .fighter.right { right: 20%; }
+  .fighter.enter-left { animation: enterLeft .6s ease-out; }
+  .fighter.enter-right { animation: enterRight .6s ease-out; }
+  @keyframes enterLeft { from { left: -30%; opacity: 0 } to { left: 20%; opacity: 1 } }
+  @keyframes enterRight { from { right: -30%; opacity: 0 } to { right: 20%; opacity: 1 } }
+
+  .clash-flash {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 0; height: 0; border-radius: 50%;
+    background: radial-gradient(circle, #fff, #feca57, transparent);
+    opacity: 0; pointer-events: none;
+  }
+  .clash-flash.boom { animation: boom .5s ease-out; }
+  @keyframes boom { 0%{width:0;height:0;opacity:1} 100%{width:400px;height:400px;opacity:0} }
+
+  .result-text {
+    font-size: 1.5em; font-weight: 700; text-align: center;
+    padding: 10px 20px; border-radius: 12px;
+  }
+  .result-text.win { color: #1dd1a1; text-shadow: 0 0 20px #1dd1a1; }
+  .result-text.lose { color: #ff6b6b; text-shadow: 0 0 20px #ff6b6b; }
+  .result-text.draw { color: #feca57; text-shadow: 0 0 20px #feca57; }
+
+  /* Осколки для анимаций */
+  .shard {
+    position: absolute; font-size: 1.5em; pointer-events: none;
+  }
+  .score {
+    display: flex; gap: 30px; font-size: 1.2em;
+    padding: 10px 20px; border-radius: 12px; background: rgba(255,255,255,0.05);
+  }
+  .score span { font-weight: 700; }
+  .score .me { color: #48dbfb; }
+  .score .him { color: #ff6b6b; }
+</style>
 </head>
 <body>
-<div class="exam-container">
-    <h1>📚 Экзамен</h1>
-    <div class="sub">Анатомия · Физиология · Патология</div>
-    <div class="controls">
-        <button id="btnVariant" class="btn-mode">🎲 Случайный вариант (30 вопросов)</button>
-        <button id="btnAll" class="btn-mode">📖 Все вопросы (перемешаны)</button>
-        <button id="checkBtn">📊 Показать общий результат</button>
-    </div>
-    <div id="resultBlock" class="result-panel">Выберите режим. Для вопросов с выбором – ответ сразу; для дополнений и соответствий – нажмите «Подтвердить».</div>
-    <div id="questionsContainer"></div>
-    <footer>✔️ Для choice – мгновенная проверка. Для fill/match – кнопка «Подтвердить» (Enter тоже работает).</footer>
+
+<!-- Экран 1: вход в комнату -->
+<div class="screen active" id="screen-lobby">
+  <h1>⚔️ RPS BATTLE ⚔️</h1>
+  <h2>Камень • Ножницы • Бумага</h2>
+  <input id="room-input" placeholder="Имя комнаты (придумайте с другом)" maxlength="20">
+  <div class="btn-row">
+    <button id="btn-create">Создать комнату</button>
+    <button id="btn-join" class="btn-ghost">Войти</button>
+  </div>
+  <div class="status" id="lobby-status">Введите одинаковое имя комнаты с другом</div>
 </div>
 
-<script src="questions_data.js"></script>
-<script>
-    let fullBank = [];
-    let currentQuestions = [];
-    let remainingPool = [];      // для вариантного режима (очередь новых вопросов)
-    let variantModeActive = false;
+<!-- Экран 2: выбор -->
+<div class="screen" id="screen-pick">
+  <h1>Выбери оружие</h1>
+  <div class="score">
+    <div>Ты: <span class="me" id="score-me">0</span></div>
+    <div>Соперник: <span class="him" id="score-him">0</span></div>
+  </div>
+  <div class="choices">
+    <div class="choice" data-pick="rock">🪨</div>
+    <div class="choice" data-pick="scissors">✂️</div>
+    <div class="choice" data-pick="paper">📄</div>
+  </div>
+  <div class="status wait pulse" id="pick-status">Ожидание соперника...</div>
+</div>
 
-    // Хранилище правильности ответов для каждого вопроса (индекс -> true/false)
-    let answerStatus = [];
+<!-- Экран 3: результат -->
+<div class="screen" id="screen-result">
+  <h1>Бой!</h1>
+  <div class="arena" id="arena">
+    <div class="fighter left" id="f-left"></div>
+    <div class="fighter right" id="f-right"></div>
+    <div class="clash-flash" id="flash"></div>
+  </div>
+  <div class="result-text" id="result-text"></div>
+  <button id="btn-again">Играть ещё</button>
+</div>
 
-    // Загрузка базы
-    if (typeof fullQuestionsData !== 'undefined' && Array.isArray(fullQuestionsData)) {
-        fullBank = fullQuestionsData;
-        console.log(`База загружена: ${fullBank.length} вопросов`);
-    } else {
-        console.error("fullQuestionsData не найдена");
-        document.getElementById('resultBlock').innerHTML = '❌ Ошибка: не найден файл questions_data.js.';
-    }
+<script type="module">
+import { makeRoom } from 'https://esm.sh/trystero@0.21.2/torrent';
 
-    // Перемешивание массива
-    function shuffleArray(arr) {
-        const a = [...arr];
-        for (let i = a.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [a[i], a[j]] = [a[j], a[i]];
-        }
-        return a;
-    }
+const APP_ID = 'rps-vim-battle-2026-dec';
+const EMOJI = { rock: '🪨', scissors: '✂️', paper: '📄' };
 
-    // Перемешивание вариантов ответов внутри вопроса (choice и match)
-    function shuffleOptionsInQuestion(q) {
-        const clone = JSON.parse(JSON.stringify(q));
-        if (clone.type === 'choice') {
-            const indices = clone.data.options.map((_, i) => i);
-            shuffleArray(indices);
-            clone.data.options = indices.map(i => clone.data.options[i]);
-            clone.data.correct = indices.indexOf(clone.data.correct);
-        } else if (clone.type === 'match') {
-            const rightIndices = clone.data.right.map((_, i) => i);
-            shuffleArray(rightIndices);
-            clone.data.right = rightIndices.map(i => clone.data.right[i]);
-            clone.data.correct = clone.data.correct.map(old => rightIndices.indexOf(old));
-        }
-        return clone;
-    }
+const $ = id => document.getElementById(id);
+const show = id => {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+};
 
-    // Обновление пула для вариантов
-    function ensureRemainingPool() {
-        if (!remainingPool.length) {
-            remainingPool = shuffleArray([...fullBank]);
-            if (variantModeActive) {
-                const resultDiv = document.getElementById('resultBlock');
-                resultDiv.innerHTML = '🔄 Начат новый круг вопросов (все вопросы розданы).';
-                setTimeout(() => {
-                    if (variantModeActive) resultDiv.innerHTML = 'Режим варианта: вопросы не повторяются.';
-                }, 2000);
-            }
-        }
-    }
+let room = null, sendMove, getMove, sendReset, getReset, sendScore, getScore;
+let myPick = null, hisPick = null;
+let scoreMe = 0, scoreHim = 0;
 
-    // Получить вариант (size вопросов) без повторов
-    function getVariantQuestions(size = 30) {
-        if (!fullBank.length) return [];
-        ensureRemainingPool();
-        const taken = [];
-        const takeCount = Math.min(size, remainingPool.length);
-        for (let i = 0; i < takeCount; i++) {
-            taken.push(remainingPool.shift());
-        }
-        // Перемешиваем ответы внутри каждого взятого вопроса
-        return taken.map(q => shuffleOptionsInQuestion(q));
-    }
+function setStatus(el, text, cls='') { el.textContent = text; el.className = 'status ' + cls; }
 
-    // Получить все вопросы (перемешанный порядок и ответы)
-    function getAllShuffledQuestions() {
-        if (!fullBank.length) return [];
-        const shuffledOrder = shuffleArray([...fullBank]);
-        return shuffledOrder.map(q => shuffleOptionsInQuestion(q));
-    }
+// --- Инициализация комнаты ---
+function initRoom(roomId) {
+  room = makeRoom({ appId: APP_ID }, roomId);
+  [sendMove, getMove] = room.makeAction('move');
+  [sendReset, getReset] = room.makeAction('reset');
+  [sendScore, getScore] = room.makeAction('score');
 
-    // Проверка choice (мгновенная)
-    function checkChoice(idx) {
-        const q = currentQuestions[idx];
-        if (!q || q.type !== 'choice') return;
-        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
-        const isCorrect = selected && parseInt(selected.value) === q.data.correct;
-        answerStatus[idx] = isCorrect;
-        const fb = document.getElementById(`fb-${idx}`);
-        if (fb) {
-            if (isCorrect) {
-                fb.innerHTML = '✅ Верно';
-                fb.className = 'feedback correct-feedback';
-            } else {
-                const correctAns = q.data.options[q.data.correct];
-                fb.innerHTML = `❌ Неверно. Правильный ответ: ${correctAns}`;
-                fb.className = 'feedback wrong-feedback';
-            }
-        }
-    }
+  getMove(([pick, peer]) => {
+    hisPick = pick;
+    if (myPick) resolveRound();
+    else setStatus($('pick-status'), 'Соперник выбрал. Твой ход!', 'status wait');
+  });
+  getReset(() => resetRound());
+  getScore(([s]) => { scoreHim = s.him; scoreMe = s.me; updateScore(); });
+}
 
-    // Проверка fill или match (по кнопке)
-    function checkFillOrMatch(idx) {
-        const q = currentQuestions[idx];
-        if (!q) return;
-        let isCorrect = false;
-        let correctAnswer = '';
-        if (q.type === 'fill') {
-            const input = document.getElementById(`fill-${idx}`);
-            if (input) {
-                const userVal = input.value.trim().toLowerCase();
-                const correctVal = q.data.correctAnswer.toLowerCase();
-                if (userVal === correctVal || (correctVal.includes(userVal) && userVal.length > 2 && userVal !== "")) {
-                    isCorrect = true;
-                } else {
-                    correctAnswer = q.data.correctAnswer;
-                }
-            }
-        } else if (q.type === 'match') {
-            let allMatch = true;
-            for (let i = 0; i < q.data.left.length; i++) {
-                const select = document.getElementById(`match-${idx}-${i}`);
-                const val = select ? parseInt(select.value) : -1;
-                if (val !== q.data.correct[i]) {
-                    allMatch = false;
-                    break;
-                }
-            }
-            if (allMatch) {
-                isCorrect = true;
-            } else {
-                const pairs = q.data.left.map((l, i) => `${l} → ${q.data.right[q.data.correct[i]]}`).join('; ');
-                correctAnswer = pairs;
-            }
-        }
-        answerStatus[idx] = isCorrect;
-        const fb = document.getElementById(`fb-${idx}`);
-        if (fb) {
-            if (isCorrect) {
-                fb.innerHTML = '✅ Верно';
-                fb.className = 'feedback correct-feedback';
-            } else {
-                fb.innerHTML = `❌ Неверно. Правильный ответ: ${correctAnswer}`;
-                fb.className = 'feedback wrong-feedback';
-            }
-        }
-    }
+function updateScore() {
+  $('score-me').textContent = scoreMe;
+  $('score-him').textContent = scoreHim;
+}
 
-    // Обработчик Enter для полей ввода и select (имитирует нажатие кнопки подтверждения для текущего вопроса)
-    function onEnterPress(event) {
-        if (event.key === 'Enter') {
-            const active = document.activeElement;
-            const questionCard = active.closest('.question-card');
-            if (questionCard) {
-                const confirmBtn = questionCard.querySelector('.btn-confirm');
-                if (confirmBtn) {
-                    event.preventDefault();
-                    confirmBtn.click();
-                }
-            }
-        }
-    }
+// --- Лобби ---
+$('btn-create').onclick = () => {
+  const id = $('room-input').value.trim();
+  if (!id) return;
+  initRoom(id);
+  setStatus($('lobby-status'), 'Ожидание друга... отправь ему ссылку', 'status wait pulse');
+  // ждём появления peer
+  room.onPeerJoin(() => {
+    show('screen-pick');
+    setStatus($('pick-status'), 'Соперник подключился! Выбирай.', 'status connected');
+  });
+};
+$('btn-join').onclick = () => {
+  const id = $('room-input').value.trim();
+  if (!id) return;
+  initRoom(id);
+  setStatus($('lobby-status'), 'Подключение...', 'status wait pulse');
+  room.onPeerJoin(() => {
+    show('screen-pick');
+    setStatus($('pick-status'), 'Выбирай!', 'status connected');
+  });
+};
 
-    // Отрисовка вопросов и привязка обработчиков
-    function renderQuestions(questions) {
-        const container = document.getElementById('questionsContainer');
-        container.innerHTML = '';
-        // Сброс статусов
-        answerStatus = new Array(questions.length).fill(false);
-        if (!questions.length) {
-            container.innerHTML = '<div class="result-panel">Нет вопросов для отображения</div>';
-            return;
-        }
+// --- Выбор ---
+document.querySelectorAll('.choice').forEach(el => {
+  el.onclick = () => {
+    if (myPick) return;
+    myPick = el.dataset.pick;
+    document.querySelectorAll('.choice').forEach(c => c.classList.remove('picked'));
+    el.classList.add('picked');
+    sendMove(myPick);
+    setStatus($('pick-status'), 'Ты выбрал. Ждём соперника...', 'status wait pulse');
+    if (hisPick) resolveRound();
+  };
+});
 
-        questions.forEach((q, idx) => {
-            const card = document.createElement('div');
-            card.className = 'question-card';
-            const header = document.createElement('div');
-            header.className = 'question-header';
-            if (q.type === 'choice') header.innerText = `${idx+1}. Выберите один ответ`;
-            else if (q.type === 'fill') header.innerText = `${idx+1}. Дополните`;
-            else if (q.type === 'match') header.innerText = `${idx+1}. Установите соответствие`;
-            card.appendChild(header);
+// --- Развязка ---
+function beats(a, b) {
+  return (a==='rock'&&b==='scissors')||(a==='scissors'&&b==='paper')||(a==='paper'&&b==='rock');
+}
 
-            if (q.type === 'choice') {
-                const textDiv = document.createElement('div');
-                textDiv.style.marginBottom = '12px';
-                textDiv.style.fontWeight = '500';
-                textDiv.innerText = q.data.text;
-                card.appendChild(textDiv);
-                const optionsDiv = document.createElement('div');
-                optionsDiv.className = 'options';
-                q.data.options.forEach((opt, optIdx) => {
-                    const label = document.createElement('label');
-                    const radio = document.createElement('input');
-                    radio.type = 'radio';
-                    radio.name = `q${idx}`;
-                    radio.value = optIdx;
-                    label.appendChild(radio);
-                    label.appendChild(document.createTextNode(opt));
-                    optionsDiv.appendChild(label);
-                });
-                card.appendChild(optionsDiv);
-            }
-            else if (q.type === 'fill') {
-                const textDiv = document.createElement('div');
-                textDiv.style.marginBottom = '12px';
-                textDiv.style.fontWeight = '500';
-                textDiv.innerText = q.data.text;
-                card.appendChild(textDiv);
-                const input = document.createElement('input');
-                input.type = 'text';
-                input.className = 'fill-input';
-                input.id = `fill-${idx}`;
-                card.appendChild(input);
-                const confirmBtn = document.createElement('button');
-                confirmBtn.textContent = '🔍 Подтвердить';
-                confirmBtn.className = 'btn-confirm';
-                confirmBtn.onclick = () => checkFillOrMatch(idx);
-                card.appendChild(confirmBtn);
-            }
-            else if (q.type === 'match') {
-                const matchDiv = document.createElement('div');
-                matchDiv.className = 'match-row';
-                const leftCol = document.createElement('div');
-                leftCol.className = 'match-col';
-                leftCol.innerHTML = '<strong>Левый столбец</strong><ul style="list-style:none; padding-left:0;"></ul>';
-                const ul = leftCol.querySelector('ul');
-                q.data.left.forEach((item, i) => {
-                    const li = document.createElement('li');
-                    li.className = 'match-item';
-                    li.innerText = `${i+1}. ${item}`;
-                    ul.appendChild(li);
-                });
-                const rightCol = document.createElement('div');
-                rightCol.className = 'match-col';
-                rightCol.innerHTML = '<strong>Правый столбец</strong>';
-                for (let i = 0; i < q.data.left.length; i++) {
-                    const select = document.createElement('select');
-                    select.id = `match-${idx}-${i}`;
-                    select.innerHTML = '<option value="">-- выберите --</option>';
-                    q.data.right.forEach((r, ri) => {
-                        const option = document.createElement('option');
-                        option.value = ri;
-                        option.textContent = r;
-                        select.appendChild(option);
-                    });
-                    const div = document.createElement('div');
-                    div.className = 'match-item';
-                    div.appendChild(select);
-                    rightCol.appendChild(div);
-                }
-                matchDiv.appendChild(leftCol);
-                matchDiv.appendChild(rightCol);
-                card.appendChild(matchDiv);
-                const confirmBtn = document.createElement('button');
-                confirmBtn.textContent = '🔍 Подтвердить';
-                confirmBtn.className = 'btn-confirm';
-                confirmBtn.onclick = () => checkFillOrMatch(idx);
-                card.appendChild(confirmBtn);
-            }
+function resolveRound() {
+  // показать арену
+  show('screen-result');
+  const fl = $('f-left'), fr = $('f-right');
+  fl.textContent = EMOJI[myPick]; fr.textContent = EMOJI[hisPick];
+  fl.className = 'fighter left enter-left';
+  fr.className = 'fighter right enter-right';
+  $('flash').className = 'clash-flash';
 
-            const feedback = document.createElement('div');
-            feedback.className = 'feedback';
-            feedback.id = `fb-${idx}`;
-            card.appendChild(feedback);
-            container.appendChild(card);
-        });
+  // вспышка столкновения
+  setTimeout(() => {
+    $('flash').classList.add('boom');
+    setTimeout(() => playDestruction(myPick, hisPick), 300);
+  }, 700);
+}
 
-        // Привязка обработчиков для choice (мгновенная)
-        for (let idx = 0; idx < questions.length; idx++) {
-            const q = questions[idx];
-            if (q.type === 'choice') {
-                const radios = document.querySelectorAll(`input[name="q${idx}"]`);
-                radios.forEach(radio => {
-                    radio.addEventListener('change', () => checkChoice(idx));
-                });
-            }
-        }
-        // Глобальный обработчик Enter (для fill и match)
-        document.removeEventListener('keydown', onEnterPress);
-        document.addEventListener('keydown', onEnterPress);
-    }
+// --- Анимации разрушения ---
+function playDestruction(my, his) {
+  const arena = $('arena');
+  // Определяем победителя
+  let outcome; // 'win' | 'lose' | 'draw'
+  if (my === his) outcome = 'draw';
+  else if (beats(my, his)) outcome = 'win';
+  else outcome = 'lose';
 
-    // Подсчёт общего результата (правильные из answerStatus)
-    function computeTotalCorrect() {
-        let correct = 0;
-        for (let i = 0; i < answerStatus.length; i++) {
-            if (answerStatus[i]) correct++;
-        }
-        return correct;
-    }
+  if (outcome === 'draw') {
+    $('result-text').textContent = 'Ничья! 🤝';
+    $('result-text').className = 'result-text draw';
+    return;
+  }
 
-    // Показать общий результат
-    function showOverallResult() {
-        if (!currentQuestions.length) {
-            alert('Сначала выберите режим (кнопка "Случайный вариант" или "Все вопросы").');
-            return;
-        }
-        const correct = computeTotalCorrect();
-        const total = currentQuestions.length;
-        const percent = Math.round((correct / total) * 100);
-        document.getElementById('resultBlock').innerHTML = `📊 Общий результат: ${correct} из ${total} (${percent}%)<br>${percent >= 70 ? '🎉 Экзамен сдан!' : '📚 Повторите материал'}`;
-    }
+  const winner = outcome === 'win' ? my : his;
+  const loser  = outcome === 'win' ? his : my;
+  const winnerSide = outcome === 'win' ? 'left' : 'right';
+  const loserSide  = outcome === 'win' ? 'right' : 'left';
 
-    // Режим "Случайный вариант"
-    function activateVariantMode() {
-        if (!fullBank.length) {
-            alert('База вопросов не загружена.');
-            return;
-        }
-        variantModeActive = true;
-        ensureRemainingPool();
-        const variant = getVariantQuestions(30);
-        currentQuestions = variant;
-        renderQuestions(currentQuestions);
-        document.getElementById('resultBlock').innerHTML = `Случайный вариант (30 вопросов). Осталось в пуле: ${remainingPool.length} новых вопросов.`;
-    }
+  if (outcome === 'win') scoreMe++; else scoreHim++;
+  sendScore({ me: scoreMe, him: scoreHim });
+  updateScore();
 
-    // Режим "Все вопросы"
-    function activateAllMode() {
-        if (!fullBank.length) {
-            alert('База вопросов не загружена.');
-            return;
-        }
-        variantModeActive = false;
-        const allShuffled = getAllShuffledQuestions();
-        currentQuestions = allShuffled;
-        renderQuestions(currentQuestions);
-        document.getElementById('resultBlock').innerHTML = `Полный экзамен (${currentQuestions.length} вопросов, перемешан).`;
-    }
+  // Запускаем анимацию разрушения проигравшего
+  animateKill(winner, loser, winnerSide, loserSide);
+}
 
-    // Обработчики кнопок
-    document.getElementById('btnVariant').addEventListener('click', activateVariantMode);
-    document.getElementById('btnAll').addEventListener('click', activateAllMode);
-    document.getElementById('checkBtn').addEventListener('click', showOverallResult);
+function animateKill(winner, loser, wSide, lSide) {
+  const arena = $('arena');
+  const loserEl = lSide === 'left' ? $('f-left') : $('f-right');
+  const winnerEl = wSide === 'left' ? $('f-left') : $('f-right');
 
-    // Инициализация
-    if (fullBank.length) {
-        document.getElementById('resultBlock').innerHTML = `База загружена: ${fullBank.length} вопросов. Выберите режим.`;
-    } else {
-        document.getElementById('resultBlock').innerHTML = '❌ Ошибка: база не загружена. Убедитесь, что questions_data.js лежит рядом.';
-    }
+  // Очистка от старых осколков
+  arena.querySelectorAll('.shard').forEach(s => s.remove());
+
+  const rect = loserEl.getBoundingClientRect();
+  const arenaRect = arena.getBoundingClientRect();
+  const cx = rect.left - arenaRect.left + rect.width/2;
+  const cy = rect.top - arenaRect.top + rect.height/2;
+
+  if (winner === 'rock' && loser === 'scissors') {
+    // Камень ломает ножницы — осколки металла
+    loserEl.style.animation = 'shake .4s';
+    setTimeout(() => {
+      loserEl.style.opacity = '0';
+      spawnShards(arena, cx, cy, ['🔩','⚙️','✨','💥','🔧'], 12);
+    }, 350);
+    $('result-text').textContent = wSide==='left' ? '🏆 Ты разбил его ножницы!' : '💀 Камень разбил твои ножницы!';
+  }
+  else if (winner === 'scissors' && loser === 'paper') {
+    // Ножницы режут бумагу — бумага разваливается на полосы
+    setTimeout(() => {
+      loserEl.style.opacity = '0';
+      spawnPaperStrips(arena, cx, cy);
+    }, 200);
+    $('result-text').textContent = wSide==='left' ? '🏆 Ты разрезал его бумагу!' : '💀 Ножницы разрезали твою бумагу!';
+  }
+  else if (winner === 'paper' && loser === 'rock') {
+    // Бумага накрывает камень — камень покрывается и "задыхается"
+    setTimeout(() => {
+      wrapRock(arena, loserEl);
+    }, 200);
+    $('result-text').textContent = wSide==='left' ? '🏆 Ты задушил его камень бумагой!' : '💀 Бумага задушила твой камень!';
+  }
+
+  const isWin = wSide === 'left';
+  $('result-text').className = 'result-text ' + (isWin ? 'win' : 'lose');
+}
+
+function spawnShards(parent, cx, cy, emojis, count) {
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('div');
+    s.className = 'shard';
+    s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    s.style.left = cx + 'px';
+    s.style.top = cy + 'px';
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 80 + Math.random() * 120;
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist;
+    const rot = (Math.random() - 0.5) * 720;
+    parent.appendChild(s);
+    s.animate([
+      { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+      { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg)`, opacity: 0 }
+    ], { duration: 900 + Math.random()*400, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    setTimeout(() => s.remove(), 1400);
+  }
+}
+
+function spawnPaperStrips(parent, cx, cy) {
+  // Бумага разрезается на полоски
+  for (let i = 0; i < 6; i++) {
+    const s = document.createElement('div');
+    s.className = 'shard';
+    s.textContent = '📄';
+    s.style.fontSize = '2em';
+    s.style.left = cx + 'px';
+    s.style.top = cy + 'px';
+    const dx = (i - 2.5) * 30 + (Math.random()-0.5)*20;
+    const dy = 60 + Math.random() * 100;
+    const rot = (Math.random() - 0.5) * 180;
+    parent.appendChild(s);
+    s.animate([
+      { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+      { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg)`, opacity: 0 }
+    ], { duration: 1000, easing: 'ease-out' });
+    setTimeout(() => s.remove(), 1100);
+  }
+  // Вспышка "✂️ чик"
+  const cut = document.createElement('div');
+  cut.className = 'shard';
+  cut.textContent = '💥';
+  cut.style.left = cx + 'px'; cut.style.top = cy + 'px';
+  cut.style.fontSize = '3em';
+  parent.appendChild(cut);
+  cut.animate([
+    { transform: 'scale(0.3)', opacity: 1 },
+    { transform: 'scale(2)', opacity: 0 }
+  ], { duration: 500 });
+  setTimeout(() => cut.remove(), 600);
+}
+
+function wrapRock(parent, rockEl) {
+  // Бумага оборачивает камень — несколько слоёв 📄 налетают
+  const rect = rockEl.getBoundingClientRect();
+  const arenaRect = parent.getBoundingClientRect();
+  const cx = rect.left - arenaRect.left + rect.width/2;
+  const cy = rect.top - arenaRect.top + rect.height/2;
+  for (let i = 0; i < 5; i++) {
+    const s = document.createElement('div');
+    s.className = 'shard';
+    s.textContent = '📄';
+    s.style.fontSize = '2.5em';
+    const startX = cx + (Math.random()-0.5)*300;
+    const startY = cy - 200 - Math.random()*100;
+    s.style.left = startX + 'px';
+    s.style.top = startY + 'px';
+    parent.appendChild(s);
+    s.animate([
+      { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+      { transform: `translate(${cx-startX}px,${cy-startY}px) rotate(${(Math.random()-0.5)*360}deg)`, opacity: 1, offset: 0.7 },
+      { transform: `translate(${cx-startX}px,${cy-startY}px) rotate(${(Math.random()-0.5)*360}deg) scale(0.5)`, opacity: 0 }
+    ], { duration: 900 + i*100, easing: 'ease-in' });
+    setTimeout(() => s.remove(), 1500);
+  }
+  // Камень "гаснет"
+  setTimeout(() => { rockEl.style.opacity = '0.3'; rockEl.style.filter = 'grayscale(1)'; }, 700);
+}
+
+// keyframes для shake
+const style = document.createElement('style');
+style.textContent = `@keyframes shake { 0%,100%{transform:translateY(-50%)} 25%{transform:translate(-10px,-50%)} 75%{transform:translate(10px,-50%)} }`;
+document.head.appendChild(style);
+
+// --- Сброс раунда ---
+function resetRound() {
+  myPick = null; hisPick = null;
+  document.querySelectorAll('.choice').forEach(c => c.classList.remove('picked'));
+  show('screen-pick');
+  setStatus($('pick-status'), 'Новый раунд! Выбирай.', 'status connected');
+}
+$('btn-again').onclick = () => {
+  sendReset(true);
+  resetRound();
+};
 </script>
 </body>
 </html>
