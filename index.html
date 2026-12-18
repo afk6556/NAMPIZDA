@@ -34,6 +34,14 @@
   .btn-row button { flex: 1; }
   .btn-ghost { background: rgba(255,255,255,0.08); }
 
+  .room-code {
+    font-size: 2em; font-weight: 700; letter-spacing: 4px;
+    padding: 15px 30px; border-radius: 12px;
+    background: rgba(72,219,251,0.1); border: 2px solid #48dbfb;
+    color: #48dbfb; cursor: pointer; user-select: all;
+  }
+  .room-code:hover { background: rgba(72,219,251,0.2); }
+
   .choices { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
   .choice {
     font-size: 4em; cursor: pointer; padding: 15px; border-radius: 20px;
@@ -49,10 +57,10 @@
   }
   .status.wait { color: #feca57; }
   .status.connected { color: #1dd1a1; }
+  .status.error { color: #ff6b6b; }
   .pulse { animation: pulse 1.2s infinite; }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
-  /* Арена боя */
   .arena {
     width: 100%; height: 300px; position: relative;
     background: radial-gradient(ellipse at center, rgba(255,255,255,0.05), transparent);
@@ -86,10 +94,7 @@
   .result-text.lose { color: #ff6b6b; text-shadow: 0 0 20px #ff6b6b; }
   .result-text.draw { color: #feca57; text-shadow: 0 0 20px #feca57; }
 
-  /* Осколки для анимаций */
-  .shard {
-    position: absolute; font-size: 1.5em; pointer-events: none;
-  }
+  .shard { position: absolute; font-size: 1.5em; pointer-events: none; }
   .score {
     display: flex; gap: 30px; font-size: 1.2em;
     padding: 10px 20px; border-radius: 12px; background: rgba(255,255,255,0.05);
@@ -101,16 +106,25 @@
 </head>
 <body>
 
-<!-- Экран 1: вход в комнату -->
+<!-- Экран 1: лобби -->
 <div class="screen active" id="screen-lobby">
   <h1>⚔️ RPS BATTLE ⚔️</h1>
   <h2>Камень • Ножницы • Бумага</h2>
-  <input id="room-input" placeholder="Имя комнаты (придумайте с другом)" maxlength="20">
   <div class="btn-row">
     <button id="btn-create">Создать комнату</button>
-    <button id="btn-join" class="btn-ghost">Войти</button>
+    <button id="btn-join-mode" class="btn-ghost">Войти в комнату</button>
   </div>
-  <div class="status" id="lobby-status">Введите одинаковое имя комнаты с другом</div>
+  <div id="create-panel" style="display:none; width:100%; text-align:center;">
+    <h2>Код твоей комнаты:</h2>
+    <div class="room-code" id="room-code" title="Нажми чтобы скопировать"></div>
+    <p style="opacity:.7; margin-top:10px;">Отправь этот код другу</p>
+    <div class="status wait pulse" id="host-status">Ожидание друга...</div>
+  </div>
+  <div id="join-panel" style="display:none; width:100%;">
+    <input id="room-input" placeholder="Введи код комнаты" maxlength="10">
+    <button id="btn-join" style="width:100%; margin-top:10px;">Подключиться</button>
+    <div class="status" id="join-status"></div>
+  </div>
 </div>
 
 <!-- Экран 2: выбор -->
@@ -140,38 +154,54 @@
   <button id="btn-again">Играть ещё</button>
 </div>
 
-<script type="module">
-import { makeRoom } from 'https://esm.sh/trystero@0.21.2/torrent';
-
-const APP_ID = 'rps-vim-battle-2026-dec';
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
 const EMOJI = { rock: '🪨', scissors: '✂️', paper: '📄' };
-
 const $ = id => document.getElementById(id);
 const show = id => {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $(id).classList.add('active');
 };
 
-let room = null, sendMove, getMove, sendReset, getReset, sendScore, getScore;
+let peer = null, conn = null;
+let isHost = false;
 let myPick = null, hisPick = null;
 let scoreMe = 0, scoreHim = 0;
 
 function setStatus(el, text, cls='') { el.textContent = text; el.className = 'status ' + cls; }
 
-// --- Инициализация комнаты ---
-function initRoom(roomId) {
-  room = makeRoom({ appId: APP_ID }, roomId);
-  [sendMove, getMove] = room.makeAction('move');
-  [sendReset, getReset] = room.makeAction('reset');
-  [sendScore, getScore] = room.makeAction('score');
+function genCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random()*chars.length)];
+  return code;
+}
 
-  getMove(([pick, peer]) => {
-    hisPick = pick;
-    if (myPick) resolveRound();
-    else setStatus($('pick-status'), 'Соперник выбрал. Твой ход!', 'status wait');
+function sendMsg(data) {
+  if (conn && conn.open) conn.send(data);
+}
+
+function setupConnection(c) {
+  conn = c;
+  c.on('open', () => {
+    show('screen-pick');
+    setStatus($('pick-status'), 'Соперник подключился! Выбирай.', 'status connected');
   });
-  getReset(() => resetRound());
-  getScore(([s]) => { scoreHim = s.him; scoreMe = s.me; updateScore(); });
+  c.on('data', data => {
+    if (data.type === 'move') {
+      hisPick = data.pick;
+      if (myPick) resolveRound();
+      else setStatus($('pick-status'), 'Соперник выбрал. Твой ход!', 'status wait');
+    }
+    if (data.type === 'reset') resetRound();
+    if (data.type === 'score') {
+      scoreHim = data.him; scoreMe = data.me; updateScore();
+    }
+  });
+  c.on('close', () => {
+    alert('Соперник отключился');
+    location.reload();
+  });
 }
 
 function updateScore() {
@@ -181,24 +211,56 @@ function updateScore() {
 
 // --- Лобби ---
 $('btn-create').onclick = () => {
-  const id = $('room-input').value.trim();
-  if (!id) return;
-  initRoom(id);
-  setStatus($('lobby-status'), 'Ожидание друга... отправь ему ссылку', 'status wait pulse');
-  // ждём появления peer
-  room.onPeerJoin(() => {
-    show('screen-pick');
-    setStatus($('pick-status'), 'Соперник подключился! Выбирай.', 'status connected');
+  isHost = true;
+  $('create-panel').style.display = 'block';
+  $('btn-create').style.display = 'none';
+  $('btn-join-mode').style.display = 'none';
+
+  const code = genCode();
+  $('room-code').textContent = code;
+  $('room-code').onclick = () => {
+    navigator.clipboard.writeText(code);
+    $('room-code').style.borderColor = '#1dd1a1';
+    setTimeout(() => $('room-code').style.borderColor = '#48dbfb', 1000);
+  };
+
+  peer = new Peer('rps-vim-' + code, { debug: 1 });
+  peer.on('open', id => {
+    setStatus($('host-status'), 'Комната готова! Код: ' + code, 'status connected');
+  });
+  peer.on('connection', c => {
+    setupConnection(c);
+  });
+  peer.on('error', err => {
+    setStatus($('host-status'), 'Ошибка: ' + err.type, 'status error');
   });
 };
+
+$('btn-join-mode').onclick = () => {
+  $('join-panel').style.display = 'block';
+  $('btn-create').style.display = 'none';
+  $('btn-join-mode').style.display = 'none';
+};
+
 $('btn-join').onclick = () => {
-  const id = $('room-input').value.trim();
-  if (!id) return;
-  initRoom(id);
-  setStatus($('lobby-status'), 'Подключение...', 'status wait pulse');
-  room.onPeerJoin(() => {
-    show('screen-pick');
-    setStatus($('pick-status'), 'Выбирай!', 'status connected');
+  const code = $('room-input').value.trim().toUpperCase();
+  if (!code) return;
+  setStatus($('join-status'), 'Подключение...', 'status wait pulse');
+
+  peer = new Peer(undefined, { debug: 1 });
+  peer.on('open', () => {
+    const c = peer.connect('rps-vim-' + code, { reliable: true });
+    setupConnection(c);
+    c.on('error', err => {
+      setStatus($('join-status'), 'Ошибка подключения', 'status error');
+    });
+  });
+  peer.on('error', err => {
+    if (err.type === 'peer-unavailable') {
+      setStatus($('join-status'), 'Комната не найдена. Проверь код.', 'status error');
+    } else {
+      setStatus($('join-status'), 'Ошибка: ' + err.type, 'status error');
+    }
   });
 };
 
@@ -209,7 +271,7 @@ document.querySelectorAll('.choice').forEach(el => {
     myPick = el.dataset.pick;
     document.querySelectorAll('.choice').forEach(c => c.classList.remove('picked'));
     el.classList.add('picked');
-    sendMove(myPick);
+    sendMsg({ type: 'move', pick: myPick });
     setStatus($('pick-status'), 'Ты выбрал. Ждём соперника...', 'status wait pulse');
     if (hisPick) resolveRound();
   };
@@ -221,7 +283,6 @@ function beats(a, b) {
 }
 
 function resolveRound() {
-  // показать арену
   show('screen-result');
   const fl = $('f-left'), fr = $('f-right');
   fl.textContent = EMOJI[myPick]; fr.textContent = EMOJI[hisPick];
@@ -229,18 +290,15 @@ function resolveRound() {
   fr.className = 'fighter right enter-right';
   $('flash').className = 'clash-flash';
 
-  // вспышка столкновения
   setTimeout(() => {
     $('flash').classList.add('boom');
     setTimeout(() => playDestruction(myPick, hisPick), 300);
   }, 700);
 }
 
-// --- Анимации разрушения ---
 function playDestruction(my, his) {
   const arena = $('arena');
-  // Определяем победителя
-  let outcome; // 'win' | 'lose' | 'draw'
+  let outcome;
   if (my === his) outcome = 'draw';
   else if (beats(my, his)) outcome = 'win';
   else outcome = 'lose';
@@ -257,19 +315,16 @@ function playDestruction(my, his) {
   const loserSide  = outcome === 'win' ? 'right' : 'left';
 
   if (outcome === 'win') scoreMe++; else scoreHim++;
-  sendScore({ me: scoreMe, him: scoreHim });
+  sendMsg({ type: 'score', me: scoreMe, him: scoreHim });
   updateScore();
 
-  // Запускаем анимацию разрушения проигравшего
   animateKill(winner, loser, winnerSide, loserSide);
 }
 
 function animateKill(winner, loser, wSide, lSide) {
   const arena = $('arena');
   const loserEl = lSide === 'left' ? $('f-left') : $('f-right');
-  const winnerEl = wSide === 'left' ? $('f-left') : $('f-right');
 
-  // Очистка от старых осколков
   arena.querySelectorAll('.shard').forEach(s => s.remove());
 
   const rect = loserEl.getBoundingClientRect();
@@ -278,7 +333,6 @@ function animateKill(winner, loser, wSide, lSide) {
   const cy = rect.top - arenaRect.top + rect.height/2;
 
   if (winner === 'rock' && loser === 'scissors') {
-    // Камень ломает ножницы — осколки металла
     loserEl.style.animation = 'shake .4s';
     setTimeout(() => {
       loserEl.style.opacity = '0';
@@ -287,7 +341,6 @@ function animateKill(winner, loser, wSide, lSide) {
     $('result-text').textContent = wSide==='left' ? '🏆 Ты разбил его ножницы!' : '💀 Камень разбил твои ножницы!';
   }
   else if (winner === 'scissors' && loser === 'paper') {
-    // Ножницы режут бумагу — бумага разваливается на полосы
     setTimeout(() => {
       loserEl.style.opacity = '0';
       spawnPaperStrips(arena, cx, cy);
@@ -295,7 +348,6 @@ function animateKill(winner, loser, wSide, lSide) {
     $('result-text').textContent = wSide==='left' ? '🏆 Ты разрезал его бумагу!' : '💀 Ножницы разрезали твою бумагу!';
   }
   else if (winner === 'paper' && loser === 'rock') {
-    // Бумага накрывает камень — камень покрывается и "задыхается"
     setTimeout(() => {
       wrapRock(arena, loserEl);
     }, 200);
@@ -328,7 +380,6 @@ function spawnShards(parent, cx, cy, emojis, count) {
 }
 
 function spawnPaperStrips(parent, cx, cy) {
-  // Бумага разрезается на полоски
   for (let i = 0; i < 6; i++) {
     const s = document.createElement('div');
     s.className = 'shard';
@@ -346,7 +397,6 @@ function spawnPaperStrips(parent, cx, cy) {
     ], { duration: 1000, easing: 'ease-out' });
     setTimeout(() => s.remove(), 1100);
   }
-  // Вспышка "✂️ чик"
   const cut = document.createElement('div');
   cut.className = 'shard';
   cut.textContent = '💥';
@@ -361,7 +411,6 @@ function spawnPaperStrips(parent, cx, cy) {
 }
 
 function wrapRock(parent, rockEl) {
-  // Бумага оборачивает камень — несколько слоёв 📄 налетают
   const rect = rockEl.getBoundingClientRect();
   const arenaRect = parent.getBoundingClientRect();
   const cx = rect.left - arenaRect.left + rect.width/2;
@@ -383,24 +432,22 @@ function wrapRock(parent, rockEl) {
     ], { duration: 900 + i*100, easing: 'ease-in' });
     setTimeout(() => s.remove(), 1500);
   }
-  // Камень "гаснет"
   setTimeout(() => { rockEl.style.opacity = '0.3'; rockEl.style.filter = 'grayscale(1)'; }, 700);
 }
 
-// keyframes для shake
 const style = document.createElement('style');
 style.textContent = `@keyframes shake { 0%,100%{transform:translateY(-50%)} 25%{transform:translate(-10px,-50%)} 75%{transform:translate(10px,-50%)} }`;
 document.head.appendChild(style);
 
-// --- Сброс раунда ---
 function resetRound() {
   myPick = null; hisPick = null;
   document.querySelectorAll('.choice').forEach(c => c.classList.remove('picked'));
+  $('f-left').style = ''; $('f-right').style = '';
   show('screen-pick');
   setStatus($('pick-status'), 'Новый раунд! Выбирай.', 'status connected');
 }
 $('btn-again').onclick = () => {
-  sendReset(true);
+  sendMsg({ type: 'reset' });
   resetRound();
 };
 </script>
