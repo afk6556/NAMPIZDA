@@ -13,34 +13,60 @@
     display: flex; align-items: center; justify-content: center;
     overflow: hidden;
   }
-  .screen { display: none; flex-direction: column; align-items: center; gap: 20px; padding: 20px; max-width: 500px; width: 100%; }
+  .screen { display: none; flex-direction: column; align-items: center; gap: 20px; padding: 20px; max-width: 560px; width: 100%; }
   .screen.active { display: flex; }
   h1 { font-size: 2em; background: linear-gradient(90deg,#ff6b6b,#feca57,#48dbfb); -webkit-background-clip: text; background-clip: text; color: transparent; text-align: center; }
-  h2 { font-size: 1.3em; opacity: 0.8; text-align: center; }
-  input {
-    padding: 14px 18px; font-size: 1.1em; border-radius: 12px; border: 2px solid #444;
-    background: rgba(255,255,255,0.05); color: #fff; width: 100%; text-align: center;
-    outline: none; transition: border .2s;
-  }
-  input:focus { border-color: #feca57; }
-  button {
-    padding: 14px 28px; font-size: 1.1em; font-weight: 600; border-radius: 12px;
+  h2 { font-size: 1.2em; opacity: 0.85; text-align: center; }
+  h3 { font-size: 1em; opacity: 0.7; text-align: center; margin-top: -10px; }
+
+  .btn {
+    padding: 14px 28px; font-size: 1.05em; font-weight: 600; border-radius: 12px;
     border: none; cursor: pointer; transition: transform .15s, box-shadow .15s;
     background: linear-gradient(135deg,#667eea,#764ba2); color: #fff;
   }
-  button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(102,126,234,.4); }
-  button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(102,126,234,.4); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
   .btn-row { display: flex; gap: 10px; width: 100%; }
-  .btn-row button { flex: 1; }
+  .btn-row .btn { flex: 1; }
   .btn-ghost { background: rgba(255,255,255,0.08); }
+  .btn-green { background: linear-gradient(135deg,#1dd1a1,#10ac84); }
 
-  .room-code {
-    font-size: 2em; font-weight: 700; letter-spacing: 4px;
-    padding: 15px 30px; border-radius: 12px;
-    background: rgba(72,219,251,0.1); border: 2px solid #48dbfb;
-    color: #48dbfb; cursor: pointer; user-select: all;
+  textarea {
+    width: 100%; min-height: 80px; padding: 12px; font-size: 0.85em;
+    border-radius: 12px; border: 2px solid #444; background: rgba(0,0,0,0.4);
+    color: #48dbfb; font-family: monospace; resize: vertical; outline: none;
   }
-  .room-code:hover { background: rgba(72,219,251,0.2); }
+  textarea:focus { border-color: #feca57; }
+  textarea::placeholder { color: #666; }
+
+  .code-box {
+    width: 100%; padding: 12px; border-radius: 12px;
+    background: rgba(72,219,251,0.08); border: 2px solid #48dbfb;
+    color: #48dbfb; font-family: monospace; font-size: 0.8em;
+    word-break: break-all; max-height: 120px; overflow-y: auto;
+    cursor: pointer; user-select: all; text-align: center;
+  }
+  .code-box:hover { background: rgba(72,219,251,0.15); }
+
+  .step {
+    width: 100%; padding: 15px; border-radius: 12px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  }
+  .step-num {
+    display: inline-block; width: 28px; height: 28px; line-height: 28px;
+    border-radius: 50%; background: #667eea; text-align: center;
+    font-weight: 700; font-size: 0.9em; margin-right: 8px;
+  }
+
+  .status {
+    padding: 10px 20px; border-radius: 20px; background: rgba(255,255,255,0.05);
+    font-size: 0.95em; text-align: center;
+  }
+  .status.wait { color: #feca57; }
+  .status.connected { color: #1dd1a1; }
+  .status.error { color: #ff6b6b; }
+  .pulse { animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
   .choices { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
   .choice {
@@ -50,16 +76,6 @@
   }
   .choice:hover { transform: scale(1.15); border-color: #feca57; background: rgba(254,202,87,.1); }
   .choice.picked { border-color: #48dbfb; background: rgba(72,219,251,.15); transform: scale(1.1); }
-
-  .status {
-    padding: 10px 20px; border-radius: 20px; background: rgba(255,255,255,0.05);
-    font-size: 1em; text-align: center;
-  }
-  .status.wait { color: #feca57; }
-  .status.connected { color: #1dd1a1; }
-  .status.error { color: #ff6b6b; }
-  .pulse { animation: pulse 1.2s infinite; }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
   .arena {
     width: 100%; height: 300px; position: relative;
@@ -87,7 +103,7 @@
   @keyframes boom { 0%{width:0;height:0;opacity:1} 100%{width:400px;height:400px;opacity:0} }
 
   .result-text {
-    font-size: 1.5em; font-weight: 700; text-align: center;
+    font-size: 1.4em; font-weight: 700; text-align: center;
     padding: 10px 20px; border-radius: 12px;
   }
   .result-text.win { color: #1dd1a1; text-shadow: 0 0 20px #1dd1a1; }
@@ -102,6 +118,9 @@
   .score span { font-weight: 700; }
   .score .me { color: #48dbfb; }
   .score .him { color: #ff6b6b; }
+
+  .hidden { display: none !important; }
+  .copy-hint { font-size: 0.8em; opacity: 0.5; text-align: center; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -110,20 +129,52 @@
 <div class="screen active" id="screen-lobby">
   <h1>⚔️ RPS BATTLE ⚔️</h1>
   <h2>Камень • Ножницы • Бумага</h2>
-  <div class="btn-row">
-    <button id="btn-create">Создать комнату</button>
-    <button id="btn-join-mode" class="btn-ghost">Войти в комнату</button>
+  <div class="btn-row" id="lobby-buttons">
+    <button class="btn" id="btn-host">Я создаю</button>
+    <button class="btn btn-ghost" id="btn-guest">Я подключаюсь</button>
   </div>
-  <div id="create-panel" style="display:none; width:100%; text-align:center;">
-    <h2>Код твоей комнаты:</h2>
-    <div class="room-code" id="room-code" title="Нажми чтобы скопировать"></div>
-    <p style="opacity:.7; margin-top:10px;">Отправь этот код другу</p>
-    <div class="status wait pulse" id="host-status">Ожидание друга...</div>
+
+  <!-- Хост: шаг 1 — создать offer -->
+  <div id="host-step1" class="hidden" style="width:100%">
+    <div class="step">
+      <span class="step-num">1</span> Нажми кнопку — получишь код
+    </div>
+    <button class="btn" id="btn-gen-offer" style="width:100%; margin-top:10px;">Создать код приглашения</button>
   </div>
-  <div id="join-panel" style="display:none; width:100%;">
-    <input id="room-input" placeholder="Введи код комнаты" maxlength="10">
-    <button id="btn-join" style="width:100%; margin-top:10px;">Подключиться</button>
-    <div class="status" id="join-status"></div>
+
+  <!-- Хост: шаг 2 — отправить offer, ждать answer -->
+  <div id="host-step2" class="hidden" style="width:100%">
+    <div class="step">
+      <span class="step-num">1</span> Скопируй код и отправь другу:
+    </div>
+    <div class="code-box" id="offer-code" title="Нажми чтобы скопировать"></div>
+    <div class="copy-hint">Нажми на код — скопируется</div>
+
+    <div class="step" style="margin-top:15px">
+      <span class="step-num">2</span> Вставь ответный код от друга:
+    </div>
+    <textarea id="answer-input" placeholder="Вставь сюда код от друга..."></textarea>
+    <button class="btn btn-green" id="btn-confirm-answer" style="width:100%; margin-top:10px;">Подтвердить подключение</button>
+    <div class="status" id="host-status"></div>
+  </div>
+
+  <!-- Гость: шаг 1 — вставить offer -->
+  <div id="guest-step1" class="hidden" style="width:100%">
+    <div class="step">
+      <span class="step-num">1</span> Вставь код от друга:
+    </div>
+    <textarea id="offer-input" placeholder="Вставь сюда код от друга..."></textarea>
+    <button class="btn btn-green" id="btn-accept-offer" style="width:100%; margin-top:10px;">Принять и получить ответный код</button>
+  </div>
+
+  <!-- Гость: шаг 2 — отправить answer -->
+  <div id="guest-step2" class="hidden" style="width:100%">
+    <div class="step">
+      <span class="step-num">2</span> Скопируй ответный код и отправь другу:
+    </div>
+    <div class="code-box" id="answer-code" title="Нажми чтобы скопировать"></div>
+    <div class="copy-hint">Нажми на код — скопируется</div>
+    <div class="status wait pulse" id="guest-status">Ожидание подтверждения от друга...</div>
   </div>
 </div>
 
@@ -151,10 +202,9 @@
     <div class="clash-flash" id="flash"></div>
   </div>
   <div class="result-text" id="result-text"></div>
-  <button id="btn-again">Играть ещё</button>
+  <button class="btn" id="btn-again">Играть ещё</button>
 </div>
 
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const EMOJI = { rock: '🪨', scissors: '✂️', paper: '📄' };
 const $ = id => document.getElementById(id);
@@ -163,31 +213,127 @@ const show = id => {
   $(id).classList.add('active');
 };
 
-let peer = null, conn = null;
+let pc = null, dc = null;
 let isHost = false;
 let myPick = null, hisPick = null;
 let scoreMe = 0, scoreHim = 0;
 
 function setStatus(el, text, cls='') { el.textContent = text; el.className = 'status ' + cls; }
 
-function genCode() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random()*chars.length)];
-  return code;
-}
-
 function sendMsg(data) {
-  if (conn && conn.open) conn.send(data);
+  if (dc && dc.readyState === 'open') dc.send(JSON.stringify(data));
 }
 
-function setupConnection(c) {
-  conn = c;
-  c.on('open', () => {
+function updateScore() {
+  $('score-me').textContent = scoreMe;
+  $('score-him').textContent = scoreHim;
+}
+
+// --- WebRTC ---
+function createPC() {
+  const pc = new RTCPeerConnection({
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' }
+    ]
+  });
+  return pc;
+}
+
+function waitForIceGathering(pc) {
+  return new Promise(resolve => {
+    if (pc.iceGatheringState === 'complete') resolve();
+    else pc.addEventListener('icegatheringstatechange', () => {
+      if (pc.iceGatheringState === 'complete') resolve();
+    });
+  });
+}
+
+// Хост: создаёт offer
+$('btn-host').onclick = () => {
+  isHost = true;
+  $('lobby-buttons').classList.add('hidden');
+  $('host-step1').classList.remove('hidden');
+};
+
+$('btn-gen-offer').onclick = async () => {
+  pc = createPC();
+  dc = pc.createDataChannel('rps');
+  setupDataChannel(dc);
+
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  await waitForIceGathering(pc);
+
+  const code = btoa(JSON.stringify(pc.localDescription));
+  $('offer-code').textContent = code;
+  $('offer-code').onclick = () => {
+    navigator.clipboard.writeText(code);
+    $('offer-code').style.borderColor = '#1dd1a1';
+    setTimeout(() => $('offer-code').style.borderColor = '#48dbfb', 800);
+  };
+
+  $('host-step1').classList.add('hidden');
+  $('host-step2').classList.remove('hidden');
+};
+
+$('btn-confirm-answer').onclick = async () => {
+  const answerText = $('answer-input').value.trim();
+  if (!answerText) return;
+  try {
+    const answer = JSON.parse(atob(answerText));
+    await pc.setRemoteDescription(answer);
+    setStatus($('host-status'), 'Подключение...', 'status wait pulse');
+  } catch(e) {
+    setStatus($('host-status'), 'Неверный код. Проверь.', 'status error');
+  }
+};
+
+// Гость: подключается
+$('btn-guest').onclick = () => {
+  isHost = false;
+  $('lobby-buttons').classList.add('hidden');
+  $('guest-step1').classList.remove('hidden');
+};
+
+$('btn-accept-offer').onclick = async () => {
+  const offerText = $('offer-input').value.trim();
+  if (!offerText) return;
+  try {
+    const offer = JSON.parse(atob(offerText));
+    pc = createPC();
+    pc.ondatachannel = e => {
+      dc = e.channel;
+      setupDataChannel(dc);
+    };
+    await pc.setRemoteDescription(offer);
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    await waitForIceGathering(pc);
+
+    const code = btoa(JSON.stringify(pc.localDescription));
+    $('answer-code').textContent = code;
+    $('answer-code').onclick = () => {
+      navigator.clipboard.writeText(code);
+      $('answer-code').style.borderColor = '#1dd1a1';
+      setTimeout(() => $('answer-code').style.borderColor = '#48dbfb', 800);
+    };
+
+    $('guest-step1').classList.add('hidden');
+    $('guest-step2').classList.remove('hidden');
+  } catch(e) {
+    alert('Неверный код. Попроси друга скопировать полностью.');
+  }
+};
+
+function setupDataChannel(ch) {
+  ch.onopen = () => {
     show('screen-pick');
     setStatus($('pick-status'), 'Соперник подключился! Выбирай.', 'status connected');
-  });
-  c.on('data', data => {
+  };
+  ch.onmessage = e => {
+    const data = JSON.parse(e.data);
     if (data.type === 'move') {
       hisPick = data.pick;
       if (myPick) resolveRound();
@@ -197,72 +343,12 @@ function setupConnection(c) {
     if (data.type === 'score') {
       scoreHim = data.him; scoreMe = data.me; updateScore();
     }
-  });
-  c.on('close', () => {
+  };
+  ch.onclose = () => {
     alert('Соперник отключился');
     location.reload();
-  });
-}
-
-function updateScore() {
-  $('score-me').textContent = scoreMe;
-  $('score-him').textContent = scoreHim;
-}
-
-// --- Лобби ---
-$('btn-create').onclick = () => {
-  isHost = true;
-  $('create-panel').style.display = 'block';
-  $('btn-create').style.display = 'none';
-  $('btn-join-mode').style.display = 'none';
-
-  const code = genCode();
-  $('room-code').textContent = code;
-  $('room-code').onclick = () => {
-    navigator.clipboard.writeText(code);
-    $('room-code').style.borderColor = '#1dd1a1';
-    setTimeout(() => $('room-code').style.borderColor = '#48dbfb', 1000);
   };
-
-  peer = new Peer('rps-vim-' + code, { debug: 1 });
-  peer.on('open', id => {
-    setStatus($('host-status'), 'Комната готова! Код: ' + code, 'status connected');
-  });
-  peer.on('connection', c => {
-    setupConnection(c);
-  });
-  peer.on('error', err => {
-    setStatus($('host-status'), 'Ошибка: ' + err.type, 'status error');
-  });
-};
-
-$('btn-join-mode').onclick = () => {
-  $('join-panel').style.display = 'block';
-  $('btn-create').style.display = 'none';
-  $('btn-join-mode').style.display = 'none';
-};
-
-$('btn-join').onclick = () => {
-  const code = $('room-input').value.trim().toUpperCase();
-  if (!code) return;
-  setStatus($('join-status'), 'Подключение...', 'status wait pulse');
-
-  peer = new Peer(undefined, { debug: 1 });
-  peer.on('open', () => {
-    const c = peer.connect('rps-vim-' + code, { reliable: true });
-    setupConnection(c);
-    c.on('error', err => {
-      setStatus($('join-status'), 'Ошибка подключения', 'status error');
-    });
-  });
-  peer.on('error', err => {
-    if (err.type === 'peer-unavailable') {
-      setStatus($('join-status'), 'Комната не найдена. Проверь код.', 'status error');
-    } else {
-      setStatus($('join-status'), 'Ошибка: ' + err.type, 'status error');
-    }
-  });
-};
+}
 
 // --- Выбор ---
 document.querySelectorAll('.choice').forEach(el => {
@@ -338,23 +424,23 @@ function animateKill(winner, loser, wSide, lSide) {
       loserEl.style.opacity = '0';
       spawnShards(arena, cx, cy, ['🔩','⚙️','✨','💥','🔧'], 12);
     }, 350);
-    $('result-text').textContent = wSide==='left' ? '🏆 Ты разбил его ножницы!' : '💀 Камень разбил твои ножницы!';
   }
   else if (winner === 'scissors' && loser === 'paper') {
     setTimeout(() => {
       loserEl.style.opacity = '0';
       spawnPaperStrips(arena, cx, cy);
     }, 200);
-    $('result-text').textContent = wSide==='left' ? '🏆 Ты разрезал его бумагу!' : '💀 Ножницы разрезали твою бумагу!';
   }
   else if (winner === 'paper' && loser === 'rock') {
     setTimeout(() => {
       wrapRock(arena, loserEl);
     }, 200);
-    $('result-text').textContent = wSide==='left' ? '🏆 Ты задушил его камень бумагой!' : '💀 Бумага задушила твой камень!';
   }
 
   const isWin = wSide === 'left';
+  $('result-text').textContent = isWin
+    ? (winner==='rock' ? '🏆 Ты разбил ножницы!' : winner==='scissors' ? '🏆 Ты разрезал бумагу!' : '🏆 Ты задушил камень!')
+    : (winner==='rock' ? '💀 Камень разбил твои ножницы!' : winner==='scissors' ? '💀 Ножницы разрезали твою бумагу!' : '💀 Бумага задушила твой камень!');
   $('result-text').className = 'result-text ' + (isWin ? 'win' : 'lose');
 }
 
@@ -363,12 +449,10 @@ function spawnShards(parent, cx, cy, emojis, count) {
     const s = document.createElement('div');
     s.className = 'shard';
     s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
-    s.style.left = cx + 'px';
-    s.style.top = cy + 'px';
+    s.style.left = cx + 'px'; s.style.top = cy + 'px';
     const angle = Math.random() * Math.PI * 2;
     const dist = 80 + Math.random() * 120;
-    const dx = Math.cos(angle) * dist;
-    const dy = Math.sin(angle) * dist;
+    const dx = Math.cos(angle) * dist, dy = Math.sin(angle) * dist;
     const rot = (Math.random() - 0.5) * 720;
     parent.appendChild(s);
     s.animate([
@@ -382,11 +466,8 @@ function spawnShards(parent, cx, cy, emojis, count) {
 function spawnPaperStrips(parent, cx, cy) {
   for (let i = 0; i < 6; i++) {
     const s = document.createElement('div');
-    s.className = 'shard';
-    s.textContent = '📄';
-    s.style.fontSize = '2em';
-    s.style.left = cx + 'px';
-    s.style.top = cy + 'px';
+    s.className = 'shard'; s.textContent = '📄'; s.style.fontSize = '2em';
+    s.style.left = cx + 'px'; s.style.top = cy + 'px';
     const dx = (i - 2.5) * 30 + (Math.random()-0.5)*20;
     const dy = 60 + Math.random() * 100;
     const rot = (Math.random() - 0.5) * 180;
@@ -398,10 +479,8 @@ function spawnPaperStrips(parent, cx, cy) {
     setTimeout(() => s.remove(), 1100);
   }
   const cut = document.createElement('div');
-  cut.className = 'shard';
-  cut.textContent = '💥';
-  cut.style.left = cx + 'px'; cut.style.top = cy + 'px';
-  cut.style.fontSize = '3em';
+  cut.className = 'shard'; cut.textContent = '💥';
+  cut.style.left = cx + 'px'; cut.style.top = cy + 'px'; cut.style.fontSize = '3em';
   parent.appendChild(cut);
   cut.animate([
     { transform: 'scale(0.3)', opacity: 1 },
@@ -417,13 +496,10 @@ function wrapRock(parent, rockEl) {
   const cy = rect.top - arenaRect.top + rect.height/2;
   for (let i = 0; i < 5; i++) {
     const s = document.createElement('div');
-    s.className = 'shard';
-    s.textContent = '📄';
-    s.style.fontSize = '2.5em';
+    s.className = 'shard'; s.textContent = '📄'; s.style.fontSize = '2.5em';
     const startX = cx + (Math.random()-0.5)*300;
     const startY = cy - 200 - Math.random()*100;
-    s.style.left = startX + 'px';
-    s.style.top = startY + 'px';
+    s.style.left = startX + 'px'; s.style.top = startY + 'px';
     parent.appendChild(s);
     s.animate([
       { transform: 'translate(0,0) rotate(0)', opacity: 1 },
