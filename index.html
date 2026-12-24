@@ -1,315 +1,387 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<title>RPS Battle — vim</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    background: radial-gradient(circle at 30% 20%, #1a1a3e 0%, #0a0a1f 60%, #000 100%);
-    color: #fff; min-height: 100vh;
-    display: flex; align-items: center; justify-content: center; overflow: hidden;
-  }
-  .screen { display: none; flex-direction: column; align-items: center; gap: 18px; padding: 20px; max-width: 520px; width: 100%; }
-  .screen.active { display: flex; }
-  h1 { font-size: 2em; background: linear-gradient(90deg,#ff6b6b,#feca57,#48dbfb); -webkit-background-clip: text; background-clip: text; color: transparent; text-align: center; }
-  h2 { font-size: 1.2em; opacity: .85; text-align: center; }
-  input {
-    padding: 14px 18px; font-size: 1.1em; border-radius: 12px; border: 2px solid #444;
-    background: rgba(255,255,255,.05); color: #fff; width: 100%; text-align: center;
-    outline: none; text-transform: uppercase;
-  }
-  input:focus { border-color: #feca57; }
-  .btn {
-    padding: 14px 28px; font-size: 1.05em; font-weight: 600; border-radius: 12px; border: none;
-    cursor: pointer; background: linear-gradient(135deg,#667eea,#764ba2); color: #fff;
-    transition: transform .15s, box-shadow .15s; width: 100%;
-  }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(102,126,234,.4); }
-  .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
-  .status { padding: 10px 20px; border-radius: 20px; background: rgba(255,255,255,.05); font-size: .95em; text-align: center; width: 100%; }
-  .status.wait { color: #feca57; } .status.connected { color: #1dd1a1; } .status.error { color: #ff6b6b; }
-  .pulse { animation: pulse 1.2s infinite; } @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
-  #log {
-    width: 100%; min-height: 70px; max-height: 110px; overflow-y: auto;
-    font-family: monospace; font-size: .75em; color: #8fa; background: rgba(0,0,0,.45);
-    border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 8px 10px;
-    white-space: pre-wrap; word-break: break-all;
-  }
-  .choices { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
-  .choice {
-    font-size: 4em; cursor: pointer; padding: 15px; border-radius: 20px;
-    background: rgba(255,255,255,.05); border: 2px solid transparent; transition: all .2s; user-select: none;
-  }
-  .choice:hover { transform: scale(1.15); border-color: #feca57; background: rgba(254,202,87,.1); }
-  .choice.picked { border-color: #48dbfb; background: rgba(72,219,251,.15); transform: scale(1.1); }
-  .score { display: flex; gap: 30px; font-size: 1.2em; padding: 10px 20px; border-radius: 12px; background: rgba(255,255,255,.05); }
-  .score span { font-weight: 700; } .score .me { color: #48dbfb; } .score .him { color: #ff6b6b; }
-  .arena { width: 100%; height: 300px; position: relative; border-radius: 20px; overflow: hidden;
-    background: radial-gradient(ellipse at center, rgba(255,255,255,.05), transparent); }
-  .fighter { position: absolute; top: 50%; transform: translateY(-50%); font-size: 5em; transition: all .4s; }
-  .fighter.left { left: 20%; } .fighter.right { right: 20%; }
-  .fighter.enter-left { animation: enterLeft .6s ease-out; } .fighter.enter-right { animation: enterRight .6s ease-out; }
-  @keyframes enterLeft { from { left: -30%; opacity: 0 } to { left: 20%; opacity: 1 } }
-  @keyframes enterRight { from { right: -30%; opacity: 0 } to { right: 20%; opacity: 1 } }
-  .clash-flash { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 0; height: 0;
-    border-radius: 50%; background: radial-gradient(circle, #fff, #feca57, transparent); opacity: 0; pointer-events: none; }
-  .clash-flash.boom { animation: boom .5s ease-out; }
-  @keyframes boom { 0%{width:0;height:0;opacity:1} 100%{width:400px;height:400px;opacity:0} }
-  .result-text { font-size: 1.4em; font-weight: 700; text-align: center; padding: 10px 20px; border-radius: 12px; }
-  .result-text.win { color: #1dd1a1; text-shadow: 0 0 20px #1dd1a1; }
-  .result-text.lose { color: #ff6b6b; text-shadow: 0 0 20px #ff6b6b; }
-  .result-text.draw { color: #feca57; text-shadow: 0 0 20px #feca57; }
-  .shard { position: absolute; font-size: 1.5em; pointer-events: none; }
-</style>
+    <meta charset="UTF-8">
+    <title>MDZS: Битва Культиваторов</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Courier New', monospace;
+            color: #fff;
+        }
+        #gameCanvas {
+            border: 3px solid #e94560;
+            background: #0f3460;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 0 30px rgba(233, 69, 96, 0.5);
+        }
+        #ui {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #e94560;
+            border-radius: 10px;
+        }
+        .stat-bar {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+        .health-bar, .spirit-bar {
+            height: 25px;
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+        .health-bar {
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+        }
+        .spirit-bar {
+            background: linear-gradient(90deg, #4ecdc4, #44a08d);
+        }
+        button {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #ff6b6b;
+            transform: scale(1.05);
+        }
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+        #controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .ability-btn {
+            background: #4ecdc4;
+        }
+        .ability-btn:hover {
+            background: #44a08d;
+        }
+    </style>
 </head>
 <body>
+    <h1 style="text-align: center; color: #e94560;">⚔️ MDZS: Битва Культиваторов ⚔️</h1>
+    
+    <canvas id="gameCanvas" width="800" height="400"></canvas>
+    
+    <div id="ui">
+        <div class="stat-bar">
+            <strong>Здоровье:</strong>
+            <div style="background: rgba(0,0,0,0.5); border-radius: 5px; overflow: hidden;">
+                <div id="healthBar" class="health-bar" style="width: 100%;"></div>
+            </div>
+            <span id="healthText">100/100</span>
+        </div>
+        
+        <div class="stat-bar">
+            <strong>Духовная сила:</strong>
+            <div style="background: rgba(0,0,0,0.5); border-radius: 5px; overflow: hidden;">
+                <div id="spiritBar" class="spirit-bar" style="width: 100%;"></div>
+            </div>
+            <span id="spiritText">100/100</span>
+        </div>
+        
+        <div id="controls">
+            <button onclick="player.attack()">⚔️ Атака мечом</button>
+            <button onclick="player.spiritualStrike()" class="ability-btn">✨ Духовный удар (20 энергии)</button>
+            <button onclick="player.heal()" class="ability-btn">💚 Исцеление (30 энергии)</button>
+            <button onclick="player.specialAbility()" class="ability-btn">🔥 Особая способность (50 энергии)</button>
+        </div>
+        
+        <div id="battleLog" style="margin-top: 20px; padding: 10px; background: rgba(0,0,0,0.5); border-radius: 5px; max-height: 150px; overflow-y: auto;">
+            <p>Битва начинается!</p>
+        </div>
+    </div>
 
-<div class="screen active" id="screen-lobby">
-  <h1>⚔️ RPS BATTLE ⚔️</h1>
-  <h2>Камень • Ножницы • Бумага</h2>
-  <input id="room-input" placeholder="КОД КОМНАТЫ (одинаковый у обоих)" maxlength="16">
-  <button class="btn" id="btn-enter">Создать / войти в комнату</button>
-  <div class="status" id="lobby-status">Введите код комнаты</div>
-  <div id="log"></div>
-</div>
-
-<div class="screen" id="screen-pick">
-  <h1>Выбери оружие</h1>
-  <div class="score">
-    <div>Ты: <span class="me" id="score-me">0</span></div>
-    <div>Соперник: <span class="him" id="score-him">0</span></div>
-  </div>
-  <div class="choices">
-    <div class="choice" data-pick="rock">🪨</div>
-    <div class="choice" data-pick="scissors">✂️</div>
-    <div class="choice" data-pick="paper">📄</div>
-  </div>
-  <div class="status wait pulse" id="pick-status">Ожидание соперника...</div>
-</div>
-
-<div class="screen" id="screen-result">
-  <h1>Бой!</h1>
-  <div class="arena" id="arena">
-    <div class="fighter left" id="f-left"></div>
-    <div class="fighter right" id="f-right"></div>
-    <div class="clash-flash" id="flash"></div>
-  </div>
-  <div class="result-text" id="result-text"></div>
-  <button class="btn" id="btn-again" style="width:auto">Играть ещё</button>
-</div>
-
-<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script>
-const EMOJI = { rock: '🪨', scissors: '✂️', paper: '📄' };
-const BROKERS = [
-  'wss://broker.emqx.io:8084/mqtt',
-  'wss://broker.hivemq.com:8883/mqtt',
-  'wss://test.mosquitto.org:8081/mqtt'
-];
-const ME = Math.random().toString(36).slice(2, 10);
-
-const $ = id => document.getElementById(id);
-const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $(id).classList.add('active'); };
-const setStatus = (el, t, c='') => { el.textContent = t; el.className = 'status ' + c; };
-function log(t) { const el = $('log'); el.textContent += t + '\n'; el.scrollTop = el.scrollHeight; }
-
-let client = null, topic = null, inGame = false;
-let myPick = null, hisPick = null, scoreMe = 0, scoreHim = 0;
-
-function publish(m) {
-  if (client && client.connected) client.publish(topic, JSON.stringify(Object.assign({ from: ME }, m)));
-}
-
-// --- подключение с перебором брокеров ---
-function tryBroker(idx) {
-  if (idx >= BROKERS.length) {
-    log('× ВСЕ брокеры недоступны');
-    setStatus($('lobby-status'), 'Не удалось подключиться ни к одному брокеру', 'status error');
-    return;
-  }
-  log('→ брокер ' + (idx+1) + ': ' + BROKERS[idx]);
-  let settled = false;
-  const c = mqtt.connect(BROKERS[idx], {
-    clientId: 'rpsvim-' + ME, keepalive: 30, reconnectPeriod: 0, connectTimeout: 6000, clean: true
-  });
-  const fail = () => { if (settled) return; settled = true; try { c.end(true); } catch(e){} log('× брокер ' + (idx+1) + ' не ответил'); tryBroker(idx+1); };
-  const timer = setTimeout(fail, 7000);
-  c.on('error', () => { clearTimeout(timer); fail(); });
-  c.on('connect', () => {
-    clearTimeout(timer);
-    if (settled) { c.end(true); return; }
-    settled = true; client = c;
-    log('✓ подключено к брокеру ' + (idx+1));
-    c.subscribe(topic, () => {
-      log('✓ в комнате: ' + topic.split('/').pop());
-      setStatus($('lobby-status'), 'В комнате. Ждём соперника (или он уже тут)...', 'status wait pulse');
-      publish({ t: 'ping' });
-    });
-    c.on('message', (t, payload) => {
-      try { onMessage(JSON.parse(payload.toString())); } catch(e) {}
-    });
-    c.on('close', () => { log('× соединение закрыто'); if (inGame) { alert('Соединение потеряно'); location.reload(); } });
-  });
-}
-
-function onMessage(m) {
-  if (!m || m.from === ME) return;
-  if (m.t === 'ping')  { publish({ t: 'pong' }); enterGame(); }
-  else if (m.t === 'pong') enterGame();
-  else if (m.t === 'move') {
-    hisPick = m.pick;
-    if (myPick) resolveRound();
-    else setStatus($('pick-status'), 'Соперник выбрал. Твой ход!', 'status wait');
-  }
-  else if (m.t === 'reset') resetRound();
-  else if (m.t === 'score') { scoreHim = m.wins; updateScore(); }
-}
-
-function enterGame() {
-  if (inGame) return;
-  inGame = true;
-  show('screen-pick');
-  setStatus($('pick-status'), 'Соперник в комнате! Выбирай.', 'status connected');
-}
-
-$('btn-enter').onclick = () => {
-  const code = $('room-input').value.trim().toUpperCase().replace(/[^A-ZА-Я0-9_-]/g, '');
-  if (!code) { setStatus($('lobby-status'), 'Введите код комнаты', 'status error'); return; }
-  topic = 'rps-vim-battle-2026/' + code;
-  $('btn-enter').disabled = true;
-  setStatus($('lobby-status'), 'Подключение...', 'status wait pulse');
-  log('код комнаты: ' + code);
-  tryBroker(0);
-};
-
-// --- игра ---
-function updateScore() { $('score-me').textContent = scoreMe; $('score-him').textContent = scoreHim; }
-
-document.querySelectorAll('.choice').forEach(el => {
-  el.onclick = () => {
-    if (myPick) return;
-    myPick = el.dataset.pick;
-    document.querySelectorAll('.choice').forEach(c => c.classList.remove('picked'));
-    el.classList.add('picked');
-    publish({ t: 'move', pick: myPick });
-    setStatus($('pick-status'), 'Ты выбрал. Ждём соперника...', 'status wait pulse');
-    if (hisPick) resolveRound();
-  };
-});
-
-function beats(a, b) {
-  return (a==='rock'&&b==='scissors')||(a==='scissors'&&b==='paper')||(a==='paper'&&b==='rock');
-}
-
-function resolveRound() {
-  show('screen-result');
-  const fl = $('f-left'), fr = $('f-right');
-  fl.textContent = EMOJI[myPick]; fr.textContent = EMOJI[hisPick];
-  fl.className = 'fighter left enter-left'; fr.className = 'fighter right enter-right';
-  $('flash').className = 'clash-flash';
-  setTimeout(() => { $('flash').classList.add('boom'); setTimeout(() => playDestruction(myPick, hisPick), 300); }, 700);
-}
-
-function playDestruction(my, his) {
-  const arena = $('arena');
-  let outcome = (my === his) ? 'draw' : (beats(my, his) ? 'win' : 'lose');
-  if (outcome === 'draw') {
-    $('result-text').textContent = 'Ничья! 🤝';
-    $('result-text').className = 'result-text draw';
-    return;
-  }
-  const winner = outcome === 'win' ? my : his;
-  const loser  = outcome === 'win' ? his : my;
-  const wSide = outcome === 'win' ? 'left' : 'right';
-  const lSide = outcome === 'win' ? 'right' : 'left';
-  if (outcome === 'win') { scoreMe++; publish({ t: 'score', wins: scoreMe }); }
-  updateScore();
-
-  const loserEl = lSide === 'left' ? $('f-left') : $('f-right');
-  arena.querySelectorAll('.shard').forEach(s => s.remove());
-  const r = loserEl.getBoundingClientRect(), ar = arena.getBoundingClientRect();
-  const cx = r.left - ar.left + r.width/2, cy = r.top - ar.top + r.height/2;
-
-  if (winner === 'rock' && loser === 'scissors') {
-    loserEl.style.animation = 'shake .4s';
-    setTimeout(() => { loserEl.style.opacity = '0'; spawnShards(arena, cx, cy, ['🔩','⚙️','✨','💥','🔧'], 12); }, 350);
-  } else if (winner === 'scissors' && loser === 'paper') {
-    setTimeout(() => { loserEl.style.opacity = '0'; spawnPaperStrips(arena, cx, cy); }, 200);
-  } else if (winner === 'paper' && loser === 'rock') {
-    setTimeout(() => wrapRock(arena, loserEl), 200);
-  }
-  const isWin = wSide === 'left';
-  $('result-text').textContent = isWin
-    ? (winner==='rock' ? '🏆 Камень РАЗБИЛ ножницы в куски!' : winner==='scissors' ? '🏆 Ножницы РАЗРЕЗАЛИ бумагу!' : '🏆 Бумага ЗАДУШИЛА камень!')
-    : (winner==='rock' ? '💀 Его камень разбил твои ножницы!' : winner==='scissors' ? '💀 Его ножницы разрезали твою бумагу!' : '💀 Его бумага задушила твой камень!');
-  $('result-text').className = 'result-text ' + (isWin ? 'win' : 'lose');
-}
-
-function spawnShards(parent, cx, cy, emojis, count) {
-  for (let i = 0; i < count; i++) {
-    const s = document.createElement('div');
-    s.className = 'shard'; s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
-    s.style.left = cx + 'px'; s.style.top = cy + 'px';
-    const a = Math.random()*Math.PI*2, d = 80 + Math.random()*120;
-    const dx = Math.cos(a)*d, dy = Math.sin(a)*d, rot = (Math.random()-.5)*720;
-    parent.appendChild(s);
-    s.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 },
-               { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg)`, opacity: 0 }],
-              { duration: 900 + Math.random()*400, easing: 'cubic-bezier(.2,.7,.3,1)' });
-    setTimeout(() => s.remove(), 1400);
-  }
-}
-function spawnPaperStrips(parent, cx, cy) {
-  for (let i = 0; i < 6; i++) {
-    const s = document.createElement('div');
-    s.className = 'shard'; s.textContent = '📄'; s.style.fontSize = '2em';
-    s.style.left = cx + 'px'; s.style.top = cy + 'px';
-    const dx = (i-2.5)*30 + (Math.random()-.5)*20, dy = 60 + Math.random()*100, rot = (Math.random()-.5)*180;
-    parent.appendChild(s);
-    s.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 },
-               { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg)`, opacity: 0 }],
-              { duration: 1000, easing: 'ease-out' });
-    setTimeout(() => s.remove(), 1100);
-  }
-  const cut = document.createElement('div');
-  cut.className = 'shard'; cut.textContent = '💥'; cut.style.fontSize = '3em';
-  cut.style.left = cx + 'px'; cut.style.top = cy + 'px';
-  parent.appendChild(cut);
-  cut.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(2)', opacity: 0 }], { duration: 500 });
-  setTimeout(() => cut.remove(), 600);
-}
-function wrapRock(parent, rockEl) {
-  const r = rockEl.getBoundingClientRect(), ar = parent.getBoundingClientRect();
-  const cx = r.left - ar.left + r.width/2, cy = r.top - ar.top + r.height/2;
-  for (let i = 0; i < 5; i++) {
-    const s = document.createElement('div');
-    s.className = 'shard'; s.textContent = '📄'; s.style.fontSize = '2.5em';
-    const sx = cx + (Math.random()-.5)*300, sy = cy - 200 - Math.random()*100;
-    s.style.left = sx + 'px'; s.style.top = sy + 'px';
-    parent.appendChild(s);
-    s.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 },
-               { transform: `translate(${cx-sx}px,${cy-sy}px) rotate(${(Math.random()-.5)*360}deg)`, opacity: 1, offset: .7 },
-               { transform: `translate(${cx-sx}px,${cy-sy}px) rotate(${(Math.random()-.5)*360}deg) scale(.5)`, opacity: 0 }],
-              { duration: 900 + i*100, easing: 'ease-in' });
-    setTimeout(() => s.remove(), 1500);
-  }
-  setTimeout(() => { rockEl.style.opacity = '.3'; rockEl.style.filter = 'grayscale(1)'; }, 700);
-}
-const st = document.createElement('style');
-st.textContent = '@keyframes shake { 0%,100%{transform:translateY(-50%)} 25%{transform:translate(-10px,-50%)} 75%{transform:translate(10px,-50%)} }';
-document.head.appendChild(st);
-
-function resetRound() {
-  myPick = null; hisPick = null;
-  document.querySelectorAll('.choice').forEach(c => c.classList.remove('picked'));
-  $('f-left').style = ''; $('f-right').style = '';
-  show('screen-pick');
-  setStatus($('pick-status'), 'Новый раунд! Выбирай.', 'status connected');
-}
-$('btn-again').onclick = () => { publish({ t: 'reset' }); resetRound(); };
-</script>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        class Character {
+            constructor(x, y, color, name) {
+                this.x = x;
+                this.y = y;
+                this.width = 60;
+                this.height = 100;
+                this.color = color;
+                this.name = name;
+                this.health = 100;
+                this.maxHealth = 100;
+                this.spirit = 100;
+                this.maxSpirit = 100;
+                this.attacking = false;
+                this.attackFrame = 0;
+            }
+            
+            draw() {
+                // Тело
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // Голова
+                ctx.beginPath();
+                ctx.arc(this.x + this.width/2, this.y - 15, 20, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Меч
+                if (this.attacking) {
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    const swordLength = 80 + this.attackFrame * 2;
+                    ctx.moveTo(this.x + this.width, this.y + 30);
+                    ctx.lineTo(this.x + this.width + swordLength, this.y + 30);
+                    ctx.stroke();
+                    
+                    // Эффект атаки
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                    ctx.fillRect(this.x + this.width, this.y + 20, swordLength, 20);
+                } else {
+                    ctx.strokeStyle = '#ccc';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + this.width, this.y + 30);
+                    ctx.lineTo(this.x + this.width + 50, this.y + 30);
+                    ctx.stroke();
+                }
+                
+                // Имя
+                ctx.fillStyle = '#fff';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.name, this.x + this.width/2, this.y - 40);
+            }
+            
+            update() {
+                if (this.attacking) {
+                    this.attackFrame++;
+                    if (this.attackFrame > 10) {
+                        this.attacking = false;
+                        this.attackFrame = 0;
+                    }
+                }
+            }
+        }
+        
+        class Player extends Character {
+            constructor() {
+                super(100, 200, '#4ecdc4', 'Вэй Усянь');
+            }
+            
+            attack() {
+                if (enemy.health > 0) {
+                    this.attacking = true;
+                    const damage = Math.floor(Math.random() * 15) + 10;
+                    setTimeout(() => {
+                        enemy.takeDamage(damage);
+                        addLog(`⚔️ Ты наносишь ${damage} урона мечом!`);
+                    }, 200);
+                }
+            }
+            
+            spiritualStrike() {
+                if (this.spirit >= 20 && enemy.health > 0) {
+                    this.spirit -= 20;
+                    this.attacking = true;
+                    const damage = Math.floor(Math.random() * 25) + 20;
+                    setTimeout(() => {
+                        enemy.takeDamage(damage);
+                        addLog(`✨ Духовный удар наносит ${damage} урона!`);
+                        createEffect(enemy.x, enemy.y, '#4ecdc4');
+                    }, 200);
+                    updateUI();
+                } else {
+                    addLog('❌ Недостаточно духовной силы!');
+                }
+            }
+            
+            heal() {
+                if (this.spirit >= 30) {
+                    this.spirit -= 30;
+                    const healAmount = Math.floor(Math.random() * 20) + 25;
+                    this.health = Math.min(this.maxHealth, this.health + healAmount);
+                    addLog(`💚 Ты исцеляешься на ${healAmount} ОЗ!`);
+                    createEffect(this.x, this.y, '#44a08d');
+                    updateUI();
+                } else {
+                    addLog('❌ Недостаточно духовной силы!');
+                }
+            }
+            
+            specialAbility() {
+                if (this.spirit >= 50 && enemy.health > 0) {
+                    this.spirit -= 50;
+                    this.attacking = true;
+                    const damage = Math.floor(Math.random() * 40) + 35;
+                    setTimeout(() => {
+                        enemy.takeDamage(damage);
+                        addLog(`🔥 Особая способность наносит ${damage} урона!`);
+                        createEffect(enemy.x, enemy.y, '#e94560');
+                        createEffect(enemy.x + 30, enemy.y - 20, '#ff6b6b');
+                    }, 200);
+                    updateUI();
+                } else {
+                    addLog('❌ Недостаточно духовной силы!');
+                }
+            }
+        }
+        
+        class Enemy extends Character {
+            constructor() {
+                super(600, 200, '#e94560', 'Свирепый Мертвец');
+            }
+            
+            takeDamage(amount) {
+                this.health -= amount;
+                if (this.health < 0) this.health = 0;
+                updateUI();
+                
+                if (this.health <= 0) {
+                    addLog('🎉 Враг повержен! Ты победил!');
+                    setTimeout(() => {
+                        this.respawn();
+                    }, 2000);
+                }
+            }
+            
+            attack() {
+                if (this.health > 0 && player.health > 0) {
+                    this.attacking = true;
+                    const damage = Math.floor(Math.random() * 12) + 8;
+                    setTimeout(() => {
+                        player.health -= damage;
+                        if (player.health < 0) player.health = 0;
+                        addLog(`💀 Враг наносит тебе ${damage} урона!`);
+                        updateUI();
+                        
+                        if (player.health <= 0) {
+                            addLog('☠️ Ты пал в бою... Игра окончена!');
+                            setTimeout(() => {
+                                player.health = player.maxHealth;
+                                player.spirit = player.maxSpirit;
+                                this.respawn();
+                                addLog('🔄 Возрождение...');
+                                updateUI();
+                            }, 2000);
+                        }
+                    }, 200);
+                }
+            }
+            
+            respawn() {
+                this.health = this.maxHealth;
+                addLog('👹 Новый враг появляется!');
+                updateUI();
+            }
+        }
+        
+        let effects = [];
+        
+        function createEffect(x, y, color) {
+            for (let i = 0; i < 10; i++) {
+                effects.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: (Math.random() - 0.5) * 10,
+                    life: 30,
+                    color: color,
+                    size: Math.random() * 8 + 4
+                });
+            }
+        }
+        
+        function updateEffects() {
+            effects = effects.filter(e => e.life > 0);
+            effects.forEach(e => {
+                e.x += e.vx;
+                e.y += e.vy;
+                e.life--;
+                e.size *= 0.95;
+                
+                ctx.fillStyle = e.color;
+                ctx.globalAlpha = e.life / 30;
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            });
+        }
+        
+        function addLog(message) {
+            const log = document.getElementById('battleLog');
+            const p = document.createElement('p');
+            p.innerHTML = message;
+            p.style.margin = '5px 0';
+            log.insertBefore(p, log.firstChild);
+            if (log.children.length > 10) {
+                log.removeChild(log.lastChild);
+            }
+        }
+        
+        function updateUI() {
+            const healthPercent = (player.health / player.maxHealth) * 100;
+            const spiritPercent = (player.spirit / player.maxSpirit) * 100;
+            
+            document.getElementById('healthBar').style.width = healthPercent + '%';
+            document.getElementById('spiritBar').style.width = spiritPercent + '%';
+            document.getElementById('healthText').textContent = `${Math.floor(player.health)}/${player.maxHealth}`;
+            document.getElementById('spiritText').textContent = `${Math.floor(player.spirit)}/${player.maxSpirit}`;
+        }
+        
+        const player = new Player();
+        const enemy = new Enemy();
+        
+        let enemyAttackTimer = 0;
+        
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Фон
+            ctx.fillStyle = 'rgba(15, 52, 96, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            player.update();
+            enemy.update();
+            
+            player.draw();
+            enemy.draw();
+            
+            updateEffects();
+            
+            // Враг атакует каждые 2 секунды
+            enemyAttackTimer++;
+            if (enemyAttackTimer > 120) {
+                enemy.attack();
+                enemyAttackTimer = 0;
+            }
+            
+            // Регенерация духовной силы
+            if (player.spirit < player.maxSpirit) {
+                player.spirit += 0.1;
+                updateUI();
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        gameLoop();
+        updateUI();
+    </script>
 </body>
 </html>
