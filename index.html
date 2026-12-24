@@ -2,306 +2,713 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>MDZS: Битва Культиваторов</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>MDZS: Путь Культиватора</title>
     <style>
-        body {
+        * {
             margin: 0;
-            padding: 20px;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            font-family: 'Courier New', monospace;
-            color: #fff;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: none;
+        }
+        body {
+            background: #000;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
         }
         #gameCanvas {
-            border: 3px solid #e94560;
-            background: #0f3460;
             display: block;
-            margin: 0 auto;
-            box-shadow: 0 0 30px rgba(233, 69, 96, 0.5);
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
         }
         #ui {
-            max-width: 800px;
-            margin: 20px auto;
-            padding: 20px;
-            background: rgba(0, 0, 0, 0.7);
-            border: 2px solid #e94560;
-            border-radius: 10px;
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: #fff;
+            font-size: 14px;
+            text-shadow: 2px 2px 4px #000;
+            z-index: 10;
         }
-        .stat-bar {
-            margin: 10px 0;
-            padding: 10px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 5px;
+        .bar {
+            width: 200px;
+            height: 20px;
+            background: rgba(0,0,0,0.7);
+            border: 2px solid #fff;
+            margin: 5px 0;
+            position: relative;
         }
-        .health-bar, .spirit-bar {
-            height: 25px;
-            border-radius: 5px;
+        .bar-fill {
+            height: 100%;
             transition: width 0.3s;
         }
-        .health-bar {
-            background: linear-gradient(90deg, #e94560, #ff6b6b);
+        .health-fill {
+            background: linear-gradient(90deg, #8b0000, #ff0000);
         }
-        .spirit-bar {
-            background: linear-gradient(90deg, #4ecdc4, #44a08d);
+        .stamina-fill {
+            background: linear-gradient(90deg, #228b22, #32cd32);
         }
-        button {
-            background: #e94560;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            margin: 5px;
-            cursor: pointer;
-            border-radius: 5px;
-            font-size: 16px;
-            transition: all 0.3s;
-        }
-        button:hover {
-            background: #ff6b6b;
-            transform: scale(1.05);
-        }
-        button:disabled {
-            background: #555;
-            cursor: not-allowed;
+        .spirit-fill {
+            background: linear-gradient(90deg, #4b0082, #9370db);
         }
         #controls {
-            text-align: center;
-            margin-top: 20px;
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 10;
         }
-        .ability-btn {
-            background: #4ecdc4;
+        .control-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            border: 3px solid rgba(255,255,255,0.5);
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            transition: all 0.1s;
         }
-        .ability-btn:hover {
-            background: #44a08d;
+        .control-btn:active {
+            background: rgba(255,255,255,0.4);
+            transform: scale(0.9);
+        }
+        #attackBtn {
+            background: rgba(255,0,0,0.3);
+            border-color: rgba(255,0,0,0.7);
+        }
+        #dodgeBtn {
+            background: rgba(0,255,255,0.3);
+            border-color: rgba(0,255,255,0.7);
+        }
+        #blockBtn {
+            background: rgba(255,255,0,0.3);
+            border-color: rgba(255,255,0,0.7);
+        }
+        #specialBtn {
+            background: rgba(128,0,128,0.3);
+            border-color: rgba(128,0,128,0.7);
+        }
+        #moveControls {
+            display: flex;
+            gap: 10px;
+        }
+        #actionControls {
+            display: flex;
+            gap: 10px;
+        }
+        #message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 48px;
+            font-weight: bold;
+            text-shadow: 4px 4px 8px #000;
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+            z-index: 20;
+        }
+        #upgradeMenu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            border: 3px solid #fff;
+            padding: 20px;
+            display: none;
+            z-index: 30;
+        }
+        .upgrade-btn {
+            display: block;
+            width: 200px;
+            padding: 10px;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid #fff;
+            color: #fff;
+            cursor: pointer;
+        }
+        .upgrade-btn:hover {
+            background: rgba(255,255,255,0.4);
         }
     </style>
 </head>
 <body>
-    <h1 style="text-align: center; color: #e94560;">⚔️ MDZS: Битва Культиваторов ⚔️</h1>
-    
-    <canvas id="gameCanvas" width="800" height="400"></canvas>
+    <canvas id="gameCanvas"></canvas>
     
     <div id="ui">
-        <div class="stat-bar">
-            <strong>Здоровье:</strong>
-            <div style="background: rgba(0,0,0,0.5); border-radius: 5px; overflow: hidden;">
-                <div id="healthBar" class="health-bar" style="width: 100%;"></div>
-            </div>
-            <span id="healthText">100/100</span>
+        <div>Здоровье</div>
+        <div class="bar">
+            <div id="healthBar" class="bar-fill health-fill" style="width: 100%;"></div>
         </div>
-        
-        <div class="stat-bar">
-            <strong>Духовная сила:</strong>
-            <div style="background: rgba(0,0,0,0.5); border-radius: 5px; overflow: hidden;">
-                <div id="spiritBar" class="spirit-bar" style="width: 100%;"></div>
-            </div>
-            <span id="spiritText">100/100</span>
+        <div>Выносливость</div>
+        <div class="bar">
+            <div id="staminaBar" class="bar-fill stamina-fill" style="width: 100%;"></div>
         </div>
-        
-        <div id="controls">
-            <button onclick="player.attack()">⚔️ Атака мечом</button>
-            <button onclick="player.spiritualStrike()" class="ability-btn">✨ Духовный удар (20 энергии)</button>
-            <button onclick="player.heal()" class="ability-btn">💚 Исцеление (30 энергии)</button>
-            <button onclick="player.specialAbility()" class="ability-btn">🔥 Особая способность (50 энергии)</button>
+        <div>Духовная сила</div>
+        <div class="bar">
+            <div id="spiritBar" class="bar-fill spirit-fill" style="width: 100%;"></div>
         </div>
-        
-        <div id="battleLog" style="margin-top: 20px; padding: 10px; background: rgba(0,0,0,0.5); border-radius: 5px; max-height: 150px; overflow-y: auto;">
-            <p>Битва начинается!</p>
+        <div id="levelText">Уровень: 1 | Опыт: 0/100</div>
+    </div>
+    
+    <div id="controls">
+        <div id="moveControls">
+            <button class="control-btn" id="leftBtn">◀</button>
+            <button class="control-btn" id="rightBtn">▶</button>
         </div>
+        <div id="actionControls">
+            <button class="control-btn" id="blockBtn">БЛОК</button>
+            <button class="control-btn" id="dodgeBtn">УВОД</button>
+            <button class="control-btn" id="attackBtn">АТАКА</button>
+            <button class="control-btn" id="specialBtn">СПЕЦ</button>
+        </div>
+    </div>
+    
+    <div id="message"></div>
+    
+    <div id="upgradeMenu">
+        <h2 style="color: #fff; text-align: center;">Улучшения</h2>
+        <button class="upgrade-btn" onclick="upgrade('health')">+20 Здоровья</button>
+        <button class="upgrade-btn" onclick="upgrade('stamina')">+20 Выносливости</button>
+        <button class="upgrade-btn" onclick="upgrade('damage')">+5 Урона</button>
+        <button class="upgrade-btn" onclick="upgrade('spirit')">+20 Духовной силы</button>
+        <button class="upgrade-btn" onclick="closeUpgrade()">Закрыть</button>
     </div>
 
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         
-        class Character {
-            constructor(x, y, color, name) {
-                this.x = x;
-                this.y = y;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+        
+        class Player {
+            constructor() {
+                this.x = 200;
+                this.y = canvas.height - 200;
                 this.width = 60;
-                this.height = 100;
-                this.color = color;
-                this.name = name;
+                this.height = 120;
+                this.vx = 0;
+                this.vy = 0;
+                this.speed = 5;
                 this.health = 100;
                 this.maxHealth = 100;
+                this.stamina = 100;
+                this.maxStamina = 100;
                 this.spirit = 100;
                 this.maxSpirit = 100;
-                this.attacking = false;
+                this.damage = 15;
+                this.level = 1;
+                this.exp = 0;
+                this.expToNext = 100;
+                
+                this.state = 'idle';
+                this.stateTimer = 0;
+                this.facing = 1;
+                this.invincible = false;
+                this.invincibleTimer = 0;
+                
                 this.attackFrame = 0;
-            }
-            
-            draw() {
-                // Тело
-                ctx.fillStyle = this.color;
-                ctx.fillRect(this.x, this.y, this.width, this.height);
+                this.attackDuration = 30;
+                this.attackHitFrame = 15;
+                this.attackHit = false;
                 
-                // Голова
-                ctx.beginPath();
-                ctx.arc(this.x + this.width/2, this.y - 15, 20, 0, Math.PI * 2);
-                ctx.fill();
+                this.dodgeFrame = 0;
+                this.dodgeDuration = 20;
                 
-                // Меч
-                if (this.attacking) {
-                    ctx.strokeStyle = '#fff';
-                    ctx.lineWidth = 4;
-                    ctx.beginPath();
-                    const swordLength = 80 + this.attackFrame * 2;
-                    ctx.moveTo(this.x + this.width, this.y + 30);
-                    ctx.lineTo(this.x + this.width + swordLength, this.y + 30);
-                    ctx.stroke();
-                    
-                    // Эффект атаки
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-                    ctx.fillRect(this.x + this.width, this.y + 20, swordLength, 20);
-                } else {
-                    ctx.strokeStyle = '#ccc';
-                    ctx.lineWidth = 3;
-                    ctx.beginPath();
-                    ctx.moveTo(this.x + this.width, this.y + 30);
-                    ctx.lineTo(this.x + this.width + 50, this.y + 30);
-                    ctx.stroke();
-                }
+                this.blocking = false;
                 
-                // Имя
-                ctx.fillStyle = '#fff';
-                ctx.font = '14px Arial';
-                ctx.textAlign = 'center';
-                ctx.fillText(this.name, this.x + this.width/2, this.y - 40);
+                this.animFrame = 0;
+                this.animTimer = 0;
             }
             
             update() {
-                if (this.attacking) {
-                    this.attackFrame++;
-                    if (this.attackFrame > 10) {
-                        this.attacking = false;
-                        this.attackFrame = 0;
+                this.animTimer++;
+                if (this.animTimer > 10) {
+                    this.animFrame = (this.animFrame + 1) % 4;
+                    this.animTimer = 0;
+                }
+                
+                if (this.invincible) {
+                    this.invincibleTimer--;
+                    if (this.invincibleTimer <= 0) {
+                        this.invincible = false;
                     }
                 }
-            }
-        }
-        
-        class Player extends Character {
-            constructor() {
-                super(100, 200, '#4ecdc4', 'Вэй Усянь');
+                
+                if (this.state === 'attacking') {
+                    this.attackFrame++;
+                    if (this.attackFrame >= this.attackDuration) {
+                        this.state = 'idle';
+                        this.attackFrame = 0;
+                        this.attackHit = false;
+                    }
+                } else if (this.state === 'dodging') {
+                    this.dodgeFrame++;
+                    this.vx = this.facing * 15;
+                    if (this.dodgeFrame >= this.dodgeDuration) {
+                        this.state = 'idle';
+                        this.dodgeFrame = 0;
+                        this.vx = 0;
+                    }
+                } else {
+                    this.vx *= 0.8;
+                }
+                
+                this.x += this.vx;
+                this.x = Math.max(50, Math.min(canvas.width - 50, this.x));
+                
+                if (this.stamina < this.maxStamina) {
+                    this.stamina += 0.3;
+                }
+                if (this.spirit < this.maxSpirit) {
+                    this.spirit += 0.2;
+                }
+                
+                this.updateUI();
             }
             
             attack() {
-                if (enemy.health > 0) {
-                    this.attacking = true;
-                    const damage = Math.floor(Math.random() * 15) + 10;
-                    setTimeout(() => {
-                        enemy.takeDamage(damage);
-                        addLog(`⚔️ Ты наносишь ${damage} урона мечом!`);
-                    }, 200);
+                if (this.state === 'idle' && this.stamina >= 20) {
+                    this.state = 'attacking';
+                    this.attackFrame = 0;
+                    this.attackHit = false;
+                    this.stamina -= 20;
                 }
             }
             
-            spiritualStrike() {
-                if (this.spirit >= 20 && enemy.health > 0) {
-                    this.spirit -= 20;
-                    this.attacking = true;
-                    const damage = Math.floor(Math.random() * 25) + 20;
-                    setTimeout(() => {
-                        enemy.takeDamage(damage);
-                        addLog(`✨ Духовный удар наносит ${damage} урона!`);
-                        createEffect(enemy.x, enemy.y, '#4ecdc4');
-                    }, 200);
-                    updateUI();
+            dodge() {
+                if (this.state === 'idle' && this.stamina >= 25) {
+                    this.state = 'dodging';
+                    this.dodgeFrame = 0;
+                    this.invincible = true;
+                    this.invincibleTimer = this.dodgeDuration;
+                    this.stamina -= 25;
+                }
+            }
+            
+            block() {
+                if (this.stamina >= 5) {
+                    this.blocking = true;
+                    this.stamina -= 0.5;
                 } else {
-                    addLog('❌ Недостаточно духовной силы!');
+                    this.blocking = false;
                 }
             }
             
-            heal() {
-                if (this.spirit >= 30) {
-                    this.spirit -= 30;
-                    const healAmount = Math.floor(Math.random() * 20) + 25;
-                    this.health = Math.min(this.maxHealth, this.health + healAmount);
-                    addLog(`💚 Ты исцеляешься на ${healAmount} ОЗ!`);
-                    createEffect(this.x, this.y, '#44a08d');
-                    updateUI();
-                } else {
-                    addLog('❌ Недостаточно духовной силы!');
-                }
+            stopBlock() {
+                this.blocking = false;
             }
             
-            specialAbility() {
-                if (this.spirit >= 50 && enemy.health > 0) {
+            specialAttack() {
+                if (this.spirit >= 50 && this.state === 'idle') {
                     this.spirit -= 50;
-                    this.attacking = true;
-                    const damage = Math.floor(Math.random() * 40) + 35;
+                    this.state = 'attacking';
+                    this.attackFrame = 0;
+                    this.damage *= 2;
                     setTimeout(() => {
-                        enemy.takeDamage(damage);
-                        addLog(`🔥 Особая способность наносит ${damage} урона!`);
-                        createEffect(enemy.x, enemy.y, '#e94560');
-                        createEffect(enemy.x + 30, enemy.y - 20, '#ff6b6b');
-                    }, 200);
-                    updateUI();
-                } else {
-                    addLog('❌ Недостаточно духовной силы!');
+                        this.damage /= 2;
+                    }, 500);
+                    createSpiritEffect(this.x, this.y);
                 }
+            }
+            
+            takeDamage(amount) {
+                if (this.invincible) return;
+                
+                if (this.blocking) {
+                    amount *= 0.3;
+                    this.stamina -= 20;
+                    if (this.stamina < 0) this.stamina = 0;
+                }
+                
+                this.health -= amount;
+                if (this.health < 0) this.health = 0;
+                
+                if (this.health <= 0) {
+                    showMessage('ТЫ ПАЛ В БОЮ');
+                    setTimeout(() => {
+                        this.health = this.maxHealth;
+                        this.stamina = this.maxStamina;
+                        this.spirit = this.maxSpirit;
+                        this.x = 200;
+                    }, 2000);
+                }
+            }
+            
+            gainExp(amount) {
+                this.exp += amount;
+                if (this.exp >= this.expToNext) {
+                    this.levelUp();
+                }
+            }
+            
+            levelUp() {
+                this.level++;
+                this.exp -= this.expToNext;
+                this.expToNext = Math.floor(this.expToNext * 1.5);
+                this.maxHealth += 10;
+                this.health = this.maxHealth;
+                this.maxStamina += 5;
+                this.stamina = this.maxStamina;
+                this.damage += 3;
+                showMessage('УРОВЕНЬ ПОВЫШЕН!');
+                showUpgradeMenu();
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.scale(this.facing, 1);
+                
+                if (this.invincible && this.animFrame % 2 === 0) {
+                    ctx.globalAlpha = 0.5;
+                }
+                
+                // Тело (черные одежды Вэй Усяня)
+                ctx.fillStyle = '#1a1a1a';
+                ctx.fillRect(-30, -60, 60, 80);
+                
+                // Красная лента на поясе
+                ctx.fillStyle = '#8b0000';
+                ctx.fillRect(-30, -20, 60, 10);
+                
+                // Голова
+                ctx.fillStyle = '#f4e4c1';
+                ctx.beginPath();
+                ctx.arc(0, -80, 20, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Волосы (черные, длинные)
+                ctx.fillStyle = '#000';
+                ctx.beginPath();
+                ctx.arc(0, -85, 22, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(-22, -85, 10, 40);
+                ctx.fillRect(12, -85, 10, 40);
+                
+                // Красная лента в волосах
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(-5, -95, 10, 5);
+                
+                // Глаза
+                ctx.fillStyle = '#000';
+                ctx.fillRect(-8, -82, 4, 4);
+                ctx.fillRect(4, -82, 4, 4);
+                
+                // Ноги
+                ctx.fillStyle = '#1a1a1a';
+                const legOffset = Math.sin(this.animFrame * Math.PI / 2) * 5;
+                ctx.fillRect(-20, 20, 15, 40 + legOffset);
+                ctx.fillRect(5, 20, 15, 40 - legOffset);
+                
+                // Меч (Суйбянь)
+                if (this.state === 'attacking') {
+                    const attackProgress = this.attackFrame / this.attackDuration;
+                    const swordAngle = Math.sin(attackProgress * Math.PI) * 90;
+                    
+                    ctx.save();
+                    ctx.translate(20, -40);
+                    ctx.rotate(swordAngle * Math.PI / 180);
+                    
+                    // Лезвие
+                    ctx.fillStyle = '#c0c0c0';
+                    ctx.fillRect(0, -5, 80, 10);
+                    
+                    // Рукоять
+                    ctx.fillStyle = '#8b4513';
+                    ctx.fillRect(-20, -3, 20, 6);
+                    
+                    // Гарда
+                    ctx.fillStyle = '#ffd700';
+                    ctx.fillRect(-5, -8, 5, 16);
+                    
+                    // Эффект атаки
+                    if (this.attackFrame > 10 && this.attackFrame < 20) {
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.arc(40, 0, 60, -Math.PI/4, Math.PI/4);
+                        ctx.stroke();
+                    }
+                    
+                    ctx.restore();
+                } else {
+                    // Меч в покое
+                    ctx.save();
+                    ctx.translate(20, -40);
+                    ctx.rotate(-30 * Math.PI / 180);
+                    
+                    ctx.fillStyle = '#c0c0c0';
+                    ctx.fillRect(0, -3, 60, 6);
+                    
+                    ctx.fillStyle = '#8b4513';
+                    ctx.fillRect(-15, -2, 15, 4);
+                    
+                    ctx.fillStyle = '#ffd700';
+                    ctx.fillRect(-3, -5, 3, 10);
+                    
+                    ctx.restore();
+                }
+                
+                // Щит при блоке
+                if (this.blocking) {
+                    ctx.fillStyle = 'rgba(255, 215, 0, 0.5)';
+                    ctx.beginPath();
+                    ctx.arc(0, -20, 50, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                ctx.restore();
+            }
+            
+            updateUI() {
+                document.getElementById('healthBar').style.width = (this.health / this.maxHealth * 100) + '%';
+                document.getElementById('staminaBar').style.width = (this.stamina / this.maxStamina * 100) + '%';
+                document.getElementById('spiritBar').style.width = (this.spirit / this.maxSpirit * 100) + '%';
+                document.getElementById('levelText').textContent = `Уровень: ${this.level} | Опыт: ${this.exp}/${this.expToNext}`;
             }
         }
         
-        class Enemy extends Character {
+        class Boss {
             constructor() {
-                super(600, 200, '#e94560', 'Свирепый Мертвец');
+                this.x = canvas.width - 300;
+                this.y = canvas.height - 250;
+                this.width = 100;
+                this.height = 180;
+                this.health = 500;
+                this.maxHealth = 500;
+                this.damage = 25;
+                this.speed = 3;
+                
+                this.state = 'idle';
+                this.stateTimer = 0;
+                this.attackPattern = 0;
+                
+                this.animFrame = 0;
+                this.animTimer = 0;
+                
+                this.attackFrame = 0;
+                this.attackDuration = 40;
+                this.attackHitFrame = 20;
+                this.attackHit = false;
+            }
+            
+            update() {
+                this.animTimer++;
+                if (this.animTimer > 15) {
+                    this.animFrame = (this.animFrame + 1) % 4;
+                    this.animTimer = 0;
+                }
+                
+                const distance = Math.abs(this.x - player.x);
+                
+                if (this.state === 'idle') {
+                    this.stateTimer++;
+                    if (this.stateTimer > 60) {
+                        this.stateTimer = 0;
+                        if (distance > 150) {
+                            this.state = 'approaching';
+                        } else {
+                            this.attack();
+                        }
+                    }
+                } else if (this.state === 'approaching') {
+                    if (this.x > player.x) {
+                        this.x -= this.speed;
+                    } else {
+                        this.x += this.speed;
+                    }
+                    
+                    if (distance < 150) {
+                        this.state = 'idle';
+                    }
+                } else if (this.state === 'attacking') {
+                    this.attackFrame++;
+                    if (this.attackFrame === this.attackHitFrame && !this.attackHit) {
+                        if (distance < 200) {
+                            player.takeDamage(this.damage);
+                            this.attackHit = true;
+                        }
+                    }
+                    if (this.attackFrame >= this.attackDuration) {
+                        this.state = 'idle';
+                        this.attackFrame = 0;
+                        this.attackHit = false;
+                    }
+                }
+            }
+            
+            attack() {
+                this.state = 'attacking';
+                this.attackFrame = 0;
+                this.attackHit = false;
             }
             
             takeDamage(amount) {
                 this.health -= amount;
                 if (this.health < 0) this.health = 0;
-                updateUI();
                 
                 if (this.health <= 0) {
-                    addLog('🎉 Враг повержен! Ты победил!');
+                    showMessage('БОСС ПОВЕРЖЕН!');
+                    player.gainExp(100);
                     setTimeout(() => {
                         this.respawn();
-                    }, 2000);
-                }
-            }
-            
-            attack() {
-                if (this.health > 0 && player.health > 0) {
-                    this.attacking = true;
-                    const damage = Math.floor(Math.random() * 12) + 8;
-                    setTimeout(() => {
-                        player.health -= damage;
-                        if (player.health < 0) player.health = 0;
-                        addLog(`💀 Враг наносит тебе ${damage} урона!`);
-                        updateUI();
-                        
-                        if (player.health <= 0) {
-                            addLog('☠️ Ты пал в бою... Игра окончена!');
-                            setTimeout(() => {
-                                player.health = player.maxHealth;
-                                player.spirit = player.maxSpirit;
-                                this.respawn();
-                                addLog('🔄 Возрождение...');
-                                updateUI();
-                            }, 2000);
-                        }
-                    }, 200);
+                    }, 3000);
                 }
             }
             
             respawn() {
-                this.health = this.maxHealth;
-                addLog('👹 Новый враг появляется!');
-                updateUI();
+                this.health = this.maxHealth + (player.level * 50);
+                this.maxHealth = this.health;
+                this.damage += 5;
+                this.x = canvas.width - 300;
+                showMessage('НОВЫЙ БОСС ПОЯВИЛСЯ!');
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                
+                // Тень
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                ctx.beginPath();
+                ctx.ellipse(0, 80, 60, 20, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Тело (темная аура)
+                ctx.fillStyle = '#2d0a3d';
+                ctx.fillRect(-50, -90, 100, 140);
+                
+                // Темная энергия
+                ctx.fillStyle = 'rgba(75, 0, 130, 0.5)';
+                ctx.beginPath();
+                ctx.arc(0, -20, 70 + Math.sin(this.animFrame * Math.PI / 2) * 10, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Голова
+                ctx.fillStyle = '#4a0e0e';
+                ctx.beginPath();
+                ctx.arc(0, -110, 30, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Светящиеся глаза
+                ctx.fillStyle = '#ff0000';
+                ctx.beginPath();
+                ctx.arc(-10, -115, 5, 0, Math.PI * 2);
+                ctx.arc(10, -115, 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Рога
+                ctx.fillStyle = '#1a0a1a';
+                ctx.beginPath();
+                ctx.moveTo(-20, -130);
+                ctx.lineTo(-30, -160);
+                ctx.lineTo(-15, -140);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.moveTo(20, -130);
+                ctx.lineTo(30, -160);
+                ctx.lineTo(15, -140);
+                ctx.fill();
+                
+                // Оружие (темный меч)
+                if (this.state === 'attacking') {
+                    const attackProgress = this.attackFrame / this.attackDuration;
+                    const swordAngle = Math.sin(attackProgress * Math.PI) * 120;
+                    
+                    ctx.save();
+                    ctx.translate(-40, -60);
+                    ctx.rotate(swordAngle * Math.PI / 180);
+                    
+                    // Лезвие
+                    ctx.fillStyle = '#1a0a1a';
+                    ctx.fillRect(0, -8, 120, 16);
+                    
+                    // Темная энергия на лезвии
+                    ctx.fillStyle = 'rgba(128, 0, 128, 0.7)';
+                    ctx.fillRect(0, -12, 120, 24);
+                    
+                    // Эффект атаки
+                    if (this.attackFrame > 15 && this.attackFrame < 25) {
+                        ctx.strokeStyle = 'rgba(128, 0, 128, 0.8)';
+                        ctx.lineWidth = 5;
+                        ctx.beginPath();
+                        ctx.arc(60, 0, 80, -Math.PI/3, Math.PI/3);
+                        ctx.stroke();
+                    }
+                    
+                    ctx.restore();
+                } else {
+                    ctx.save();
+                    ctx.translate(-40, -60);
+                    ctx.rotate(-45 * Math.PI / 180);
+                    
+                    ctx.fillStyle = '#1a0a1a';
+                    ctx.fillRect(0, -6, 100, 12);
+                    
+                    ctx.fillStyle = 'rgba(128, 0, 128, 0.5)';
+                    ctx.fillRect(0, -10, 100, 20);
+                    
+                    ctx.restore();
+                }
+                
+                // Полоска здоровья босса
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fillRect(-60, -180, 120, 15);
+                ctx.fillStyle = '#8b0000';
+                ctx.fillRect(-60, -180, 120 * (this.health / this.maxHealth), 15);
+                ctx.strokeStyle = '#fff';
+                ctx.strokeRect(-60, -180, 120, 15);
+                
+                ctx.restore();
             }
         }
         
         let effects = [];
         
-        function createEffect(x, y, color) {
-            for (let i = 0; i < 10; i++) {
+        function createSpiritEffect(x, y) {
+            for (let i = 0; i < 20; i++) {
+                effects.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 15,
+                    vy: (Math.random() - 0.5) * 15,
+                    life: 40,
+                    maxLife: 40,
+                    color: `hsl(${Math.random() * 60 + 260}, 100%, 50%)`,
+                    size: Math.random() * 10 + 5
+                });
+            }
+        }
+        
+        function createHitEffect(x, y) {
+            for (let i = 0; i < 15; i++) {
                 effects.push({
                     x: x,
                     y: y,
                     vx: (Math.random() - 0.5) * 10,
                     vy: (Math.random() - 0.5) * 10,
                     life: 30,
-                    color: color,
-                    size: Math.random() * 8 + 4
+                    maxLife: 30,
+                    color: '#ff0000',
+                    size: Math.random() * 8 + 3
                 });
             }
         }
@@ -311,77 +718,158 @@
             effects.forEach(e => {
                 e.x += e.vx;
                 e.y += e.vy;
+                e.vx *= 0.95;
+                e.vy *= 0.95;
                 e.life--;
-                e.size *= 0.95;
                 
+                const alpha = e.life / e.maxLife;
                 ctx.fillStyle = e.color;
-                ctx.globalAlpha = e.life / 30;
+                ctx.globalAlpha = alpha;
                 ctx.beginPath();
-                ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+                ctx.arc(e.x, e.y, e.size * alpha, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.globalAlpha = 1;
             });
         }
         
-        function addLog(message) {
-            const log = document.getElementById('battleLog');
-            const p = document.createElement('p');
-            p.innerHTML = message;
-            p.style.margin = '5px 0';
-            log.insertBefore(p, log.firstChild);
-            if (log.children.length > 10) {
-                log.removeChild(log.lastChild);
-            }
+        function showMessage(text) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.style.opacity = 1;
+            setTimeout(() => {
+                msg.style.opacity = 0;
+            }, 2000);
         }
         
-        function updateUI() {
-            const healthPercent = (player.health / player.maxHealth) * 100;
-            const spiritPercent = (player.spirit / player.maxSpirit) * 100;
-            
-            document.getElementById('healthBar').style.width = healthPercent + '%';
-            document.getElementById('spiritBar').style.width = spiritPercent + '%';
-            document.getElementById('healthText').textContent = `${Math.floor(player.health)}/${player.maxHealth}`;
-            document.getElementById('spiritText').textContent = `${Math.floor(player.spirit)}/${player.maxSpirit}`;
+        function showUpgradeMenu() {
+            document.getElementById('upgradeMenu').style.display = 'block';
+        }
+        
+        function closeUpgrade() {
+            document.getElementById('upgradeMenu').style.display = 'none';
+        }
+        
+        function upgrade(type) {
+            switch(type) {
+                case 'health':
+                    player.maxHealth += 20;
+                    player.health = player.maxHealth;
+                    break;
+                case 'stamina':
+                    player.maxStamina += 20;
+                    player.stamina = player.maxStamina;
+                    break;
+                case 'damage':
+                    player.damage += 5;
+                    break;
+                case 'spirit':
+                    player.maxSpirit += 20;
+                    player.spirit = player.maxSpirit;
+                    break;
+            }
+            closeUpgrade();
         }
         
         const player = new Player();
-        const enemy = new Enemy();
+        const boss = new Boss();
         
-        let enemyAttackTimer = 0;
+        function checkAttackCollision() {
+            if (player.state === 'attacking' && player.attackFrame === player.attackHitFrame && !player.attackHit) {
+                const distance = Math.abs(player.x - boss.x);
+                if (distance < 200) {
+                    boss.takeDamage(player.damage);
+                    player.attackHit = true;
+                    createHitEffect(boss.x, boss.y);
+                }
+            }
+        }
         
         function gameLoop() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
             // Фон
-            ctx.fillStyle = 'rgba(15, 52, 96, 0.3)';
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#1a1a2e');
+            gradient.addColorStop(0.5, '#16213e');
+            gradient.addColorStop(1, '#0f3460');
+            ctx.fillStyle = gradient;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             
+            // Земля
+            ctx.fillStyle = '#2a2a2a';
+            ctx.fillRect(0, canvas.height - 100, canvas.width, 100);
+            
             player.update();
-            enemy.update();
+            boss.update();
+            
+            checkAttackCollision();
             
             player.draw();
-            enemy.draw();
-            
+            boss.draw();
             updateEffects();
-            
-            // Враг атакует каждые 2 секунды
-            enemyAttackTimer++;
-            if (enemyAttackTimer > 120) {
-                enemy.attack();
-                enemyAttackTimer = 0;
-            }
-            
-            // Регенерация духовной силы
-            if (player.spirit < player.maxSpirit) {
-                player.spirit += 0.1;
-                updateUI();
-            }
             
             requestAnimationFrame(gameLoop);
         }
         
+        // Управление
+        document.getElementById('leftBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            player.facing = -1;
+            player.vx = -player.speed;
+        });
+        
+        document.getElementById('rightBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            player.facing = 1;
+            player.vx = player.speed;
+        });
+        
+        document.getElementById('attackBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            player.attack();
+        });
+        
+        document.getElementById('dodgeBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            player.dodge();
+        });
+        
+        document.getElementById('blockBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            player.block();
+        });
+        
+        document.getElementById('blockBtn').addEventListener('touchend', (e) => {
+            e.preventDefault();
+            player.stopBlock();
+        });
+        
+        document.getElementById('specialBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            player.specialAttack();
+        });
+        
+        // Клавиатура для ПК
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a') {
+                player.facing = -1;
+                player.vx = -player.speed;
+            }
+            if (e.key === 'ArrowRight' || e.key === 'd') {
+                player.facing = 1;
+                player.vx = player.speed;
+            }
+            if (e.key === 'j') player.attack();
+            if (e.key === 'k') player.dodge();
+            if (e.key === 'l') player.block();
+            if (e.key === ' ') player.specialAttack();
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'l') player.stopBlock();
+        });
+        
         gameLoop();
-        updateUI();
     </script>
 </body>
 </html>
